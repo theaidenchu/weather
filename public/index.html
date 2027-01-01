@@ -715,9 +715,9 @@
         const dy = raw.daily || (Array.isArray(raw.temperatureMax) ? raw : null);
         if (!obs && !hr && !dy) throw new Error('Unrecognized weather.com JSON');
 
-        // Collect sunrise/sunset markers from 15-day daily response
+        // Collect sunrise/sunset markers (daily response when available, else fallback to current obs for today + next 2 days)
         const sunEvents = [];
-        if (dy) {
+        if (dy && (Array.isArray(dy.sunriseTimeLocal) || Array.isArray(dy.sunsetTimeLocal))) {
           const rises = Array.isArray(dy.sunriseTimeLocal) ? dy.sunriseTimeLocal : [];
           const sets = Array.isArray(dy.sunsetTimeLocal) ? dy.sunsetTimeLocal : [];
           for (const iso of rises) {
@@ -728,20 +728,67 @@
             const ms = parseIsoMs(iso);
             if (ms !== null) sunEvents.push({ kind: 'sunset', epochMs: ms, timeLabel: formatClockTime(iso) });
           }
+        } else if (obs) {
+          const obsRiseMs = parseIsoMs(obs.sunriseTimeLocal);
+          const obsSetMs = parseIsoMs(obs.sunsetTimeLocal);
+          const riseLabel = formatClockTime(obs.sunriseTimeLocal);
+          const setLabel = formatClockTime(obs.sunsetTimeLocal);
+          for (let d = 0; d < 3; d++) {
+            const offsetMs = d * 86400000;
+            if (obsRiseMs !== null) sunEvents.push({ kind: 'sunrise', epochMs: obsRiseMs + offsetMs, timeLabel: riseLabel });
+            if (obsSetMs !== null) sunEvents.push({ kind: 'sunset', epochMs: obsSetMs + offsetMs, timeLabel: setLabel });
+          }
+        }
+
+        // Parse current observation as "Now" so hourly forecast rows stay on their true clock hours (e.g., 2 pm after Now at 1:xx pm)
+        const hourlyRaw = [];
+        const hasCurrentObs = Boolean(obs && numOrNull(obs.temperature) !== null);
+        if (hasCurrentObs) {
+          const obsTimeIso = obs.validTimeLocal || null;
+          const obsHourMs = parseIsoMs(obsTimeIso);
+          const obsPrecip =
+            numOrNull(obs.precipChance) ??
+            (numOrNull(obs.precip1Hour) > 0
+              ? 100
+              : (hr && Array.isArray(hr.precipChance) ? numOrNull(hr.precipChance[0]) : null)) ??
+            0;
+          hourlyRaw.push({
+            kind: 'hour',
+            epochMs: obsHourMs,
+            dayHeading: formatFullDayHeading(obsTimeIso),
+            label: 'Now',
+            tempF: numOrNull(obs.temperature),
+            feelsLikeF: numOrNull(obs.temperatureFeelsLike) ?? numOrNull(obs.temperature),
+            condition: expandConditionPhrase(obs.wxPhraseLong || obs.wxPhraseShort || 'Fair'),
+            iconCode: numOrNull(obs.iconCode),
+            precipChance: obsPrecip,
+            precipIn: numOrNull(obs.precip1Hour) ?? 0,
+            windMph: numOrNull(obs.windSpeed) ?? 0,
+            windGustMph: numOrNull(obs.windGust),
+            windDir: obs.windDirectionCardinal || degToCardinal(obs.windDirection),
+            windDeg: numOrNull(obs.windDirection) ?? cardinalToDeg(obs.windDirectionCardinal),
+            humidity: numOrNull(obs.relativeHumidity) ?? 0,
+            uvIndex: numOrNull(obs.uvIndex) ?? 0,
+            isDaytime: obs.dayOrNight ? obs.dayOrNight !== 'N' : isDayHour(extractHour(obsTimeIso))
+          });
         }
 
         // Parse ALL hourly points returned by /hourly/2day (up to 48 hours)
-        const hourlyRaw = [];
         if (hr && Array.isArray(hr.temperature)) {
           for (let i = 0; i < hr.temperature.length; i++) {
             const tempF = numOrNull(hr.temperature[i]);
             if (tempF === null) continue;
             const iso = hr.validTimeLocal && hr.validTimeLocal[i];
+            const epochMs = parseIsoMs(iso);
+            // Skip duplicate hour if API ever returns the same hour as current observation
+            if (hasCurrentObs && i === 0 && hourlyRaw[0].dayHeading === formatFullDayHeading(iso) && extractHour(iso) === extractHour(obs.validTimeLocal)) {
+              continue;
+            }
             hourlyRaw.push({
               kind: 'hour',
-              epochMs: parseIsoMs(iso),
+              epochMs,
               dayHeading: formatFullDayHeading(iso),
-              label: i === 0 ? 'Now' : formatHourLabel(iso, i),
+              label: !hasCurrentObs && i === 0 ? 'Now' : formatHourLabel(iso, i),
               tempF,
               feelsLikeF: numOrNull(hr.temperatureFeelsLike && hr.temperatureFeelsLike[i]) ?? tempF,
               condition: expandConditionPhrase((hr.wxPhraseLong && hr.wxPhraseLong[i]) || (hr.wxPhraseShort && hr.wxPhraseShort[i]) || 'Fair'),
@@ -1329,16 +1376,17 @@
       }
 
       function weatherIconSvg(condition, isDaytime, precipChance, iconCode) {
-        const key = resolveIconKey(condition, isDaytime, precipChance, iconCode);
-        const body = WEATHER_ICON_PATHS[key] || WEATHER_ICON_PATHS['cloudy'];
-        return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">${body}</svg>`;
+        const code = resolveTwcIconCode(condition, isDaytime, precipChance, iconCode);
+        const padded = String(code).padStart(2, '0');
+        return `<img src="https://s.w-x.co/wx-next-dev/${padded}.png" alt="" width="28" height="28" class="w-7 h-7 object-contain shrink-0 block" loading="lazy" />`;
       }
 
       function sunEventSvg(kind) {
         const isRise = kind === 'sunrise';
         const color = isRise ? '#c2410c' : '#9f1239';
-        const arrowPath = isRise ? 'M12 11V4m0 0-2.5 2.5M12 4l2.5 2.5' : 'M12 4v7m0 0-2.5-2.5M12 11l2.5-2.5';
-        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${arrowPath}"/><path d="M4 18h16"/><path d="M7.5 18a4.5 4.5 0 0 1 9 0"/></svg>`;
+        const arrowPath = isRise ? 'M12 10.5V3.5m0 0-2.4 2.4M12 3.5l2.4 2.4' : 'M12 3.5v7m0 0-2.4-2.4M12 10.5l2.4-2.4';
+        const raysPath = 'M3.2 15.6h2.1M5.4 11.1l1.5 1.5M18.7 15.6h2.1M18.6 11.1l-1.5 1.5';
+        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${arrowPath}"/><path d="${raysPath}"/><path d="M3 18.5h18"/><path d="M8 18.5a4 4 0 0 1 8 0"/></svg>`;
       }
 
       function uvCircleStyle(uv) {
