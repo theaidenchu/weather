@@ -9,12 +9,12 @@ const MSN_APP_ID = '9e21380c-ff19-4c78-b4ea-19558e93a5d3';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
-  'Cache-Control': 'public, max-age=300'
+  'Cache-Control': 'public, max-age=60'
 };
 
 const WEATHER_COM_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
-  'Cache-Control': 'public, max-age=120'
+  'Cache-Control': 'public, max-age=30'
 };
 
 function parseCoords(url) {
@@ -42,7 +42,7 @@ export default {
           Accept: 'application/json',
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
         },
-        cf: { cacheTtl: 120, cacheEverything: true }
+        cf: { cacheTtl: 30, cacheEverything: true }
       };
 
       let lastStatuses = [];
@@ -104,7 +104,7 @@ export default {
 
         const res = await fetch(target, {
           headers,
-          cf: { cacheTtl: 300, cacheEverything: true }
+          cf: { cacheTtl: 60, cacheEverything: true }
         });
         lastStatus = res.status;
         if (res.ok) {
