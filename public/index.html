@@ -1076,7 +1076,10 @@
           }
           return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="16" cy="8.5" r="3.6" fill="#f59e0b"/><path d="M6 17.5h10.5a3 3 0 0 0 .4-5.97A4.8 4.8 0 0 0 7.5 10.3 3.6 3.6 0 0 0 6 17.5Z" fill="#94a3b8"/></svg>`;
         }
-        if (c.includes('cloud') || c.includes('overcast') || c.includes('fog') || c.includes('mist')) {
+        if (c.includes('fog') || c.includes('mist') || c.includes('haze') || c.includes('smoke') || c.includes('dust')) {
+          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8597a8" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4.5 9h11"/><path d="M7.5 13h12"/><path d="M5 17h11.5"/></svg>`;
+        }
+        if (c.includes('cloud') || c.includes('overcast')) {
           return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 17h11a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 8.6 4 4 0 0 0 6.5 17Z" fill="#95a5b5"/></svg>`;
         }
         if (night) {
