@@ -468,8 +468,8 @@
         </nav>
       </aside>
 
-      <!-- Main Open Forecast Area (shifted right & down, extending past search bar right edge) -->
-      <main class="min-w-0 w-full max-w-[720px]">
+      <!-- Main Open Forecast Area (scales cleanly to the midpoint between search bar right edge and source selector) -->
+      <main class="min-w-0 w-full" style="max-width: clamp(720px, calc(75vw - 240px), 1240px);">
         <!-- Forecast Title + Location/Timestamp -->
         <div class="mb-4">
           <h1 id="forecast-heading" class="font-display ink-primary text-[22px] sm:text-[24px] font-bold">Cupertino Hourly Forecast</h1>
@@ -485,7 +485,7 @@
         </div>
 
         <!-- Day Heading -->
-        <h2 id="day-heading" class="font-display ink-primary text-[16px] sm:text-[17px] font-bold mb-4">Friday, January 1</h2>
+        <h2 id="day-heading" class="font-display ink-primary text-[18px] sm:text-[20px] font-bold mb-5">Friday, January 1</h2>
 
         <!-- Table Column Headers -->
         <div id="table-header" class="border-b hairline pb-2.5 text-[12.5px] ink-muted"></div>
@@ -908,12 +908,8 @@
 
         if (hasCurrentObs) {
           const curTemp = numOrNull(cur.temp);
-          const curPrecip =
-            numOrNull(cur.precip) ??
-            (numOrNull(cur.rainAmount) > 0
-              ? 100
-              : (firstHourly ? numOrNull(firstHourly.precip) : null)) ??
-            0;
+          // Match weather.com: MSN current omits precip; don't steal next hour's % or force 100%
+          const curPrecip = numOrNull(cur.precip) ?? 0;
           const curWind = parseWindDirection(cur.windDir);
           hourlyRaw.push({
             kind: 'hour',
@@ -1554,7 +1550,7 @@
         const header = document.getElementById('table-header');
         if (!isHourly) {
           header.innerHTML = `
-            <div class="grid grid-cols-[64px_1fr_42px_110px_42px_84px_20px] sm:grid-cols-[80px_1fr_48px_185px_52px_100px_24px] items-center gap-2 sm:gap-3">
+            <div class="grid grid-cols-[64px_1fr_42px_110px_42px_84px_20px] sm:grid-cols-[80px_minmax(220px,1.15fr)_48px_minmax(185px,1.35fr)_52px_100px_24px] items-center gap-2 sm:gap-3">
               <span>Day</span>
               <span>Conditions</span>
               <span class="text-right">Low</span>
@@ -1580,7 +1576,7 @@
           `;
         } else if (state.tab === 'feelsLike') {
           header.innerHTML = `
-            <div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_250px_1fr] items-center gap-3">
+            <div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3">
               <span>Time</span>
               <span>Sky condition</span>
               <span>Feels like <span class="opacity-65 font-normal ml-1">(vs. actual)</span></span>
@@ -1588,7 +1584,7 @@
           `;
         } else if (state.tab === 'wind') {
           header.innerHTML = `
-            <div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_250px_1fr] items-center gap-3">
+            <div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3">
               <span>Time</span>
               <span>Sky condition</span>
               <span>Wind &amp; gust</span>
@@ -1596,7 +1592,7 @@
           `;
         } else {
           header.innerHTML = `
-            <div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_250px_1fr] items-center gap-3">
+            <div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3">
               <span>Time</span>
               <span>Sky condition</span>
               <span>UV index</span>
@@ -1643,7 +1639,7 @@
                   <button
                     type="button"
                     data-day-idx="${idx}"
-                    class="w-full text-left grid grid-cols-[64px_1fr_42px_110px_42px_84px_20px] sm:grid-cols-[80px_1fr_48px_185px_52px_100px_24px] items-center gap-2 sm:gap-3 py-4 text-[15px] hover:bg-slate-900/[0.025] transition-colors rounded-lg"
+                    class="w-full text-left grid grid-cols-[64px_1fr_42px_110px_42px_84px_20px] sm:grid-cols-[80px_minmax(220px,1.15fr)_48px_minmax(185px,1.35fr)_52px_100px_24px] items-center gap-2 sm:gap-3 py-4 text-[15px] hover:bg-slate-900/[0.025] transition-colors rounded-lg"
                     aria-expanded="${expanded}"
                   >
                     <span class="ink-primary font-semibold whitespace-nowrap">${escapeHtml(item.label)}</span>
@@ -1703,7 +1699,7 @@
             let dayDividerHtml = '';
             if (item.dayHeading && item.dayHeading !== lastDayHeading) {
               lastDayHeading = item.dayHeading;
-              dayDividerHtml = `<div class="pt-7 pb-3 border-t-0"><h3 class="font-display ink-primary text-[16px] sm:text-[17px] font-bold">${escapeHtml(item.dayHeading)}</h3></div>`;
+              dayDividerHtml = `<div class="pt-11 pb-4 border-t-0"><h3 class="font-display ink-primary text-[18px] sm:text-[20px] font-bold">${escapeHtml(item.dayHeading)}</h3></div>`;
             }
 
             if (item.kind === 'sunrise' || item.kind === 'sunset') {
@@ -1774,7 +1770,7 @@
 
               return (
                 dayDividerHtml +
-                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_250px_1fr] items-center gap-3 py-4 text-[15px]">
+                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-4 text-[15px]">
                   ${timeCell}
                   ${skyConditionCell(item)}
                   <div class="relative h-9 min-w-0">
@@ -1797,7 +1793,7 @@
                   : `<span class="text-xs ink-muted opacity-65 whitespace-nowrap ml-1">${escapeHtml(item.windDir)}</span>`;
               return (
                 dayDividerHtml +
-                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_250px_1fr] items-center gap-3 py-4 text-[15px]">
+                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-4 text-[15px]">
                   ${timeCell}
                   ${skyConditionCell(item)}
                   <div class="flex items-center gap-1.5 min-w-0">
@@ -1819,7 +1815,7 @@
             const uvTrackPct = uv === 0 ? 0 : Math.min(64, 8 + uv * 6);
             return (
               dayDividerHtml +
-              `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_250px_1fr] items-center gap-3 py-4 text-[15px]">
+              `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-4 text-[15px]">
                 ${timeCell}
                 ${skyConditionCell(item)}
                 <div class="flex items-center gap-1.5 min-w-0">
