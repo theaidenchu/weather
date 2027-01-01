@@ -724,6 +724,7 @@
               tempF,
               feelsLikeF: numOrNull(hr.temperatureFeelsLike && hr.temperatureFeelsLike[i]) ?? tempF,
               condition: expandConditionPhrase((hr.wxPhraseLong && hr.wxPhraseLong[i]) || (hr.wxPhraseShort && hr.wxPhraseShort[i]) || 'Fair'),
+              iconCode: numOrNull(hr.iconCode && hr.iconCode[i]),
               precipChance: numOrNull(hr.precipChance && hr.precipChance[i]) ?? 0,
               precipIn: numOrNull(hr.qpf && hr.qpf[i]) ?? 0,
               windMph: numOrNull(hr.windSpeed && hr.windSpeed[i]) ?? 0,
@@ -770,6 +771,8 @@
               feelsHighF: numOrNull(pickDp(dp.temperatureHeatIndex, dayIdx, nightIdx)) ?? highF,
               feelsLowF: numOrNull(pickDp(dp.temperatureWindChill, dayIdx, nightIdx)) ?? lowF,
               condition: expandConditionPhrase(pickDp(dp.wxPhraseLong, dayIdx, nightIdx) || pickDp(dp.wxPhraseShort, dayIdx, nightIdx) || 'Partly Cloudy'),
+              iconCode: numOrNull(pickDp(dp.iconCode, dayIdx, nightIdx)),
+              isDaytime: true,
               precipChance: numOrNull(pickDp(dp.precipChance, dayIdx, nightIdx)) ?? 0,
               windMph: numOrNull(pickDp(dp.windSpeed, dayIdx, nightIdx)) ?? 0,
               windGustMph: numOrNull(pickDp(dp.windGust, dayIdx, nightIdx)),
@@ -845,7 +848,7 @@
             });
           }
         }
-        const hourlyList = injectSunEvents(hourlyRaw, sunEvents);
+        const hourlyList = injectSunEvents(hourlyRaw.slice(0, 48), sunEvents);
 
         const dailyList = [];
         for (let i = 0; i < daysRaw.length; i++) {
@@ -1032,11 +1035,23 @@
         return { dayLabel: dayOfWeekStr ? String(dayOfWeekStr).slice(0, 3) : `Day ${idx + 1}` };
       }
 
+      function formatLiveClockLabel() {
+        return 'As of ' + new Date().toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZoneName: 'short'
+        });
+      }
+
       function formatAsOfLabel(isoStr) {
-        if (!isoStr) return 'As of just now';
+        if (!isoStr) return formatLiveClockLabel();
         const dt = new Date(isoStr);
-        if (Number.isNaN(dt.getTime())) return 'As of just now';
-        return 'As of ' + dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        if (Number.isNaN(dt.getTime())) return formatLiveClockLabel();
+        return 'As of ' + dt.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZoneName: 'short'
+        });
       }
 
       function formatFullDayHeading(isoStr) {
@@ -1071,36 +1086,171 @@
         return 'clear-day';
       }
 
-      function weatherIconSvg(condition, isDaytime, precipChance) {
-        const c = String(condition || '').toLowerCase();
+      // Full 48-code Weather.com parity (codes 0-47) + MSN phrase parity in a cohesive flat-editorial duotone SVG theme
+      const TWC_CODE_TO_ICON = {
+        0: 'tornado',
+        1: 'hurricane',
+        2: 'hurricane',
+        3: 'strong-storms',
+        4: 'thunderstorms',
+        5: 'rain-snow',
+        6: 'rain-sleet',
+        7: 'wintry-mix',
+        8: 'freezing-rain',
+        9: 'drizzle',
+        10: 'freezing-rain',
+        11: 'showers',
+        12: 'rain',
+        13: 'flurries',
+        14: 'snow-showers',
+        15: 'blowing-snow',
+        16: 'snow',
+        17: 'hail',
+        18: 'sleet',
+        19: 'dust',
+        20: 'fog',
+        21: 'haze',
+        22: 'smoke',
+        23: 'windy',
+        24: 'windy',
+        25: 'frigid',
+        26: 'cloudy',
+        27: 'mostly-cloudy-night',
+        28: 'mostly-cloudy-day',
+        29: 'partly-cloudy-night',
+        30: 'partly-cloudy-day',
+        31: 'clear-night',
+        32: 'clear-day',
+        33: 'fair-night',
+        34: 'fair-day',
+        35: 'rain-hail',
+        36: 'hot',
+        37: 'scattered-thunder-day',
+        38: 'scattered-thunder-day',
+        39: 'scattered-showers-day',
+        40: 'heavy-rain',
+        41: 'scattered-snow-day',
+        42: 'heavy-snow',
+        43: 'blizzard',
+        44: 'na',
+        45: 'scattered-showers-night',
+        46: 'scattered-snow-night',
+        47: 'scattered-thunder-night'
+      };
+
+      const DRY_ICON_KEYS = new Set([
+        'clear-day', 'clear-night', 'fair-day', 'fair-night',
+        'partly-cloudy-day', 'partly-cloudy-night',
+        'mostly-cloudy-day', 'mostly-cloudy-night',
+        'cloudy', 'fog', 'haze', 'windy'
+      ]);
+
+      function resolveIconKey(condition, isDaytime, precipChance, iconCode) {
         const night = isDaytime === false;
         const precip = Math.round(precipChance || 0);
-        if (c.includes('thunder') || c.includes('storm')) {
-          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 15h11a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 6.6 4 4 0 0 0 6.5 15Z" fill="#7c93a6"/><path d="M13 13l-2.5 5h2.5l-1 4 4-6h-2.5l1-3H13Z" fill="#eab308"/></svg>`;
+        const c = String(condition || '').toLowerCase();
+        let key = null;
+
+        const code = numOrNull(iconCode);
+        if (code !== null && TWC_CODE_TO_ICON[code]) {
+          key = TWC_CODE_TO_ICON[code];
+        } else if (c.includes('tornado')) key = 'tornado';
+        else if (c.includes('hurricane') || c.includes('tropical storm') || c.includes('cyclone')) key = 'hurricane';
+        else if (c.includes('strong storm') || c.includes('severe')) key = 'strong-storms';
+        else if (c.includes('isolated thunder') || c.includes('scattered thunder') || c.includes('t-storm')) {
+          key = night ? 'scattered-thunder-night' : 'scattered-thunder-day';
+        } else if (c.includes('thunder') || c.includes('lightning')) key = 'thunderstorms';
+        else if (c.includes('blizzard')) key = 'blizzard';
+        else if (c.includes('blowing snow') || c.includes('drifting snow')) key = 'blowing-snow';
+        else if (c.includes('heavy snow')) key = 'heavy-snow';
+        else if (c.includes('rain') && c.includes('hail')) key = 'rain-hail';
+        else if (c.includes('rain') && c.includes('snow')) key = 'rain-snow';
+        else if (c.includes('rain') && c.includes('sleet')) key = 'rain-sleet';
+        else if (c.includes('wintry') || c.includes('mixed precip')) key = 'wintry-mix';
+        else if (c.includes('freezing')) key = 'freezing-rain';
+        else if (c.includes('hail')) key = 'hail';
+        else if (c.includes('sleet') || c.includes('ice pellet')) key = 'sleet';
+        else if (c.includes('scattered snow')) key = night ? 'scattered-snow-night' : 'scattered-snow-day';
+        else if (c.includes('snow shower')) key = 'snow-showers';
+        else if (c.includes('flurr')) key = 'flurries';
+        else if (c.includes('snow')) key = 'snow';
+        else if (c.includes('heavy rain') || c.includes('downpour')) key = 'heavy-rain';
+        else if (c.includes('scattered shower') || c.includes('few shower') || c.includes('isolated shower')) {
+          key = night ? 'scattered-showers-night' : 'scattered-showers-day';
+        } else if (c.includes('drizzle') || c.includes('sprinkle') || c.includes('light rain')) key = 'drizzle';
+        else if (c.includes('shower')) key = 'showers';
+        else if (c.includes('rain')) key = 'rain';
+        else if (c.includes('dust') || c.includes('sand')) key = 'dust';
+        else if (c.includes('smoke')) key = 'smoke';
+        else if (c.includes('haze')) key = 'haze';
+        else if (c.includes('fog') || c.includes('mist')) key = 'fog';
+        else if (c.includes('wind') || c.includes('breez')) key = 'windy';
+        else if (c.includes('frigid') || c.includes('ice crystal')) key = 'frigid';
+        else if (c.includes('hot')) key = 'hot';
+        else if (c.includes('mostly cloudy')) key = night ? 'mostly-cloudy-night' : 'mostly-cloudy-day';
+        else if (c.includes('partly cloudy') || c.includes('partly sunny')) key = night ? 'partly-cloudy-night' : 'partly-cloudy-day';
+        else if (c.includes('mostly sunny') || c.includes('mostly clear') || c.includes('fair')) key = night ? 'fair-night' : 'fair-day';
+        else if (c.includes('cloud') || c.includes('overcast')) key = 'cloudy';
+        else key = night ? 'clear-night' : 'clear-day';
+
+        // Honor 36%+ rain-chance rule on dry sky icons
+        if (precip >= 36 && DRY_ICON_KEYS.has(key)) {
+          return 'showers';
         }
-        if (c.includes('snow') || c.includes('sleet')) {
-          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 14.5h11a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 6.1 4 4 0 0 0 6.5 14.5Z" fill="#94a3b8"/><circle cx="9" cy="19" r="1.2" fill="#38bdf8"/><circle cx="13" cy="20" r="1.2" fill="#38bdf8"/><circle cx="16.5" cy="18.5" r="1.2" fill="#38bdf8"/></svg>`;
-        }
-        if (c.includes('heavy rain') || c.includes('rain') || c.includes('shower') || c.includes('drizzle') || precip >= 36) {
-          const heavy = c.includes('heavy');
-          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 14.5h11a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 6.1 4 4 0 0 0 6.5 14.5Z" fill="${heavy ? '#647d94' : '#859db0'}"/><path d="M9 17.5l-1 2.8M12.5 17.5l-1 2.8M16 17.5l-1 2.8" stroke="#0284c7" stroke-width="${heavy ? '1.8' : '1.5'}" stroke-linecap="round"/></svg>`;
-        }
-        if (c.includes('partly') || c.includes('mostly sunny')) {
-          if (night) {
-            return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 5.2A4.2 4.2 0 1 0 19.8 11.4a3.4 3.4 0 0 1-3.3-6.2Z" fill="#94a3b8"/><path d="M6 17.5h10.5a3 3 0 0 0 .4-5.97A4.8 4.8 0 0 0 7.5 10.3 3.6 3.6 0 0 0 6 17.5Z" fill="#a8b5c4"/></svg>`;
-          }
-          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="16" cy="8.5" r="3.6" fill="#f59e0b"/><path d="M6 17.5h10.5a3 3 0 0 0 .4-5.97A4.8 4.8 0 0 0 7.5 10.3 3.6 3.6 0 0 0 6 17.5Z" fill="#94a3b8"/></svg>`;
-        }
-        if (c.includes('fog') || c.includes('mist') || c.includes('haze') || c.includes('smoke') || c.includes('dust')) {
-          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8597a8" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4.5 9h11"/><path d="M7.5 13h12"/><path d="M5 17h11.5"/></svg>`;
-        }
-        if (c.includes('cloud') || c.includes('overcast')) {
-          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 17h11a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 8.6 4 4 0 0 0 6.5 17Z" fill="#95a5b5"/></svg>`;
-        }
-        if (night) {
-          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15.2 5.2A6.5 6.5 0 1 0 18.8 16.4 5.2 5.2 0 0 1 15.2 5.2Z" fill="#64748b"/></svg>`;
-        }
-        return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#f59e0b"/><path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+        return key;
+      }
+
+      const WEATHER_ICON_PATHS = {
+        'clear-day': '<circle cx="12" cy="12" r="4.6" fill="#f59e0b"/><path d="M12 2.4v2.3M12 19.3v2.3M4.7 4.7l1.7 1.7M17.6 17.6l1.7 1.7M2.4 12h2.3M19.3 12h2.3M4.7 19.3l1.7-1.7M17.6 6.4l1.7-1.7" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/>',
+        'clear-night': '<path d="M15.4 5a6.6 6.6 0 1 0 3.7 11.4A5.2 5.2 0 0 1 15.4 5Z" fill="#64748b"/><circle cx="18.2" cy="6.2" r="0.9" fill="#94a3b8"/><circle cx="19.6" cy="9.4" r="0.7" fill="#cbd5e1"/>',
+        'fair-day': '<circle cx="10.2" cy="10.4" r="4.1" fill="#f59e0b"/><path d="M10.2 3.2v1.8M10.2 15.8v1.5M4.5 10.4H3M17.2 10.4h-1.4M6 6.2 4.8 5M14.4 6.2 15.6 5" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/><path d="M11.6 18.2h7.6a2.3 2.3 0 0 0 .2-4.6 3.4 3.4 0 0 0-6.5-.6 2.5 2.5 0 0 0-1.3 5.2Z" fill="#cbd5e1"/>',
+        'fair-night': '<path d="M11.6 4.8a5.4 5.4 0 1 0 3 9.4 4.3 4.3 0 0 1-3-9.4Z" fill="#64748b"/><path d="M11.8 18.4h7.4a2.2 2.2 0 0 0 .2-4.4 3.3 3.3 0 0 0-6.2-.5 2.4 2.4 0 0 0-1.4 4.9Z" fill="#b4c2d0"/>',
+        'partly-cloudy-day': '<circle cx="15.8" cy="8.4" r="3.8" fill="#f59e0b"/><path d="M15.8 2.4v1.4M21.4 8.4H20M19.8 4.4l-1 1M11.8 4.4l1 1" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/><path d="M5.6 18h10.8a3.1 3.1 0 0 0 .4-6.17 4.9 4.9 0 0 0-9.5-1.2 3.7 3.7 0 0 0-1.7 7.37Z" fill="#9fb0c1"/>',
+        'partly-cloudy-night': '<path d="M16.2 4.6a4.4 4.4 0 1 0 3.2 6.6 3.5 3.5 0 0 1-3.2-6.6Z" fill="#64748b"/><path d="M5.6 18h10.8a3.1 3.1 0 0 0 .4-6.17 4.9 4.9 0 0 0-9.5-1.2 3.7 3.7 0 0 0-1.7 7.37Z" fill="#a8b7c6"/>',
+        'mostly-cloudy-day': '<circle cx="17.2" cy="7.8" r="2.9" fill="#f59e0b"/><path d="M9.6 13.8h9.2a2.6 2.6 0 0 0 .3-5.15 4 4 0 0 0-7.7-.95 3 3 0 0 0-1.8 6.1Z" fill="#c2cedb"/><path d="M4.8 18.4h11.8a3.3 3.3 0 0 0 .4-6.55 5.2 5.2 0 0 0-10-1.25 3.9 3.9 0 0 0-2.2 7.8Z" fill="#8fa2b5"/>',
+        'mostly-cloudy-night': '<path d="M17.2 4.8a3.4 3.4 0 1 0 2.5 5 2.7 2.7 0 0 1-2.5-5Z" fill="#64748b"/><path d="M9.6 13.8h9.2a2.6 2.6 0 0 0 .3-5.15 4 4 0 0 0-7.7-.95 3 3 0 0 0-1.8 6.1Z" fill="#b4c2d0"/><path d="M4.8 18.4h11.8a3.3 3.3 0 0 0 .4-6.55 5.2 5.2 0 0 0-10-1.25 3.9 3.9 0 0 0-2.2 7.8Z" fill="#879ab0"/>',
+        'cloudy': '<path d="M9.4 13.6h9.6a2.7 2.7 0 0 0 .3-5.35 4.2 4.2 0 0 0-8-1 3.1 3.1 0 0 0-1.9 6.35Z" fill="#bcc8d6"/><path d="M4.6 18.2h12.2a3.4 3.4 0 0 0 .4-6.76 5.4 5.4 0 0 0-10.4-1.3A4 4 0 0 0 4.6 18.2Z" fill="#8d9fb2"/>',
+        'drizzle': '<path d="M6.2 14.4h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.4Z" fill="#92a7ba"/><path d="M9.4 17.6v1.4M13 18.4v1.4M16.4 17.4v1.4" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round"/>',
+        'showers': '<path d="M6.2 14.4h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.4Z" fill="#859db2"/><path d="M9.2 17.2l-.9 2.5M12.8 17.2l-.9 2.5M16.2 17.2l-.9 2.5" stroke="#0284c7" stroke-width="1.55" stroke-linecap="round"/>',
+        'scattered-showers-day': '<circle cx="16.8" cy="7.2" r="3" fill="#f59e0b"/><path d="M5.6 14.8h11a3.2 3.2 0 0 0 .4-6.35 5 5 0 0 0-9.7-1.2 3.7 3.7 0 0 0-1.7 7.55Z" fill="#8fa4b8"/><path d="M9 17.6l-.8 2.4M12.6 17.6l-.8 2.4M16 17.6l-.8 2.4" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>',
+        'scattered-showers-night': '<path d="M16.8 4.4a3.6 3.6 0 1 0 2.6 5.3 2.8 2.8 0 0 1-2.6-5.3Z" fill="#64748b"/><path d="M5.6 14.8h11a3.2 3.2 0 0 0 .4-6.35 5 5 0 0 0-9.7-1.2 3.7 3.7 0 0 0-1.7 7.55Z" fill="#8fa4b8"/><path d="M9 17.6l-.8 2.4M12.6 17.6l-.8 2.4M16 17.6l-.8 2.4" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>',
+        'rain': '<path d="M6 14.2h11.8a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.6-1.3A3.9 3.9 0 0 0 6 14.2Z" fill="#7c94aa"/><path d="M8.6 16.8l-1.1 3.2M12.2 16.8l-1.1 3.2M15.8 16.8l-1.1 3.2" stroke="#0284c7" stroke-width="1.65" stroke-linecap="round"/>',
+        'heavy-rain': '<path d="M6 14h11.8a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.6-1.3A3.9 3.9 0 0 0 6 14Z" fill="#637b92"/><path d="M7.8 16.4l-1.2 3.6M11 16.4l-1.2 3.6M14.2 16.4l-1.2 3.6M17.4 16.4l-1.2 3.6" stroke="#0369a1" stroke-width="1.8" stroke-linecap="round"/>',
+        'freezing-rain': '<path d="M6.2 14.2h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.2Z" fill="#7d95ab"/><path d="M8.8 16.8l-1 2.7M15.6 16.8l-1 2.7" stroke="#0284c7" stroke-width="1.55" stroke-linecap="round"/><path d="M12.2 16.8v3M10.9 18.3h2.6" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>',
+        'rain-snow': '<path d="M6.2 14.2h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.2Z" fill="#889eb3"/><path d="M8.8 17l-1 2.8M12.2 17l-1 2.8" stroke="#0284c7" stroke-width="1.55" stroke-linecap="round"/><circle cx="15.8" cy="18.4" r="1.4" fill="#38bdf8"/>',
+        'rain-sleet': '<path d="M6.2 14.2h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.2Z" fill="#8197ac"/><path d="M8.8 17l-1 2.8" stroke="#0284c7" stroke-width="1.55" stroke-linecap="round"/><path d="M12.6 16.8l1.2 1.4-1.2 1.4-1.2-1.4Z" fill="#38bdf8"/><path d="M16.2 17.4l1 1.2-1 1.2-1-1.2Z" fill="#38bdf8"/>',
+        'wintry-mix': '<path d="M6.2 14.2h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.2Z" fill="#849ab0"/><path d="M8.4 17l-.9 2.6" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/><circle cx="12.2" cy="18.4" r="1.3" fill="#38bdf8"/><path d="M16 17l1.1 1.3-1.1 1.3-1.1-1.3Z" fill="#7dd3fc"/>',
+        'rain-hail': '<path d="M6.2 14.2h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.2Z" fill="#71889e"/><path d="M8.6 17l-1 2.8" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round"/><circle cx="12.5" cy="18.2" r="1.5" fill="#bae6fd" stroke="#0284c7" stroke-width="0.9"/><circle cx="16.4" cy="18.8" r="1.3" fill="#bae6fd" stroke="#0284c7" stroke-width="0.9"/>',
+        'flurries': '<path d="M6.2 14.4h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.4Z" fill="#9fb1c2"/><circle cx="9.8" cy="18.2" r="1.15" fill="#38bdf8"/><circle cx="14.6" cy="18.8" r="1.15" fill="#38bdf8"/>',
+        'snow-showers': '<path d="M6.2 14.4h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.4Z" fill="#93a7ba"/><circle cx="8.8" cy="18" r="1.3" fill="#38bdf8"/><circle cx="12.5" cy="19.2" r="1.3" fill="#38bdf8"/><circle cx="16.2" cy="17.8" r="1.3" fill="#38bdf8"/>',
+        'scattered-snow-day': '<circle cx="16.8" cy="7.2" r="3" fill="#f59e0b"/><path d="M5.6 14.8h11a3.2 3.2 0 0 0 .4-6.35 5 5 0 0 0-9.7-1.2 3.7 3.7 0 0 0-1.7 7.55Z" fill="#98acc0"/><circle cx="9.2" cy="18.2" r="1.25" fill="#38bdf8"/><circle cx="13.2" cy="19" r="1.25" fill="#38bdf8"/><circle cx="16.6" cy="18" r="1.25" fill="#38bdf8"/>',
+        'scattered-snow-night': '<path d="M16.8 4.4a3.6 3.6 0 1 0 2.6 5.3 2.8 2.8 0 0 1-2.6-5.3Z" fill="#64748b"/><path d="M5.6 14.8h11a3.2 3.2 0 0 0 .4-6.35 5 5 0 0 0-9.7-1.2 3.7 3.7 0 0 0-1.7 7.55Z" fill="#98acc0"/><circle cx="9.2" cy="18.2" r="1.25" fill="#38bdf8"/><circle cx="13.2" cy="19" r="1.25" fill="#38bdf8"/><circle cx="16.6" cy="18" r="1.25" fill="#38bdf8"/>',
+        'snow': '<path d="M6.2 14.2h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.2Z" fill="#8ea3b7"/><circle cx="8.4" cy="17.8" r="1.35" fill="#38bdf8"/><circle cx="12.2" cy="19.6" r="1.35" fill="#38bdf8"/><circle cx="15.8" cy="17.8" r="1.35" fill="#38bdf8"/><circle cx="12.2" cy="16.6" r="1.15" fill="#7dd3fc"/>',
+        'heavy-snow': '<path d="M6 13.8h11.8a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.6-1.3A3.9 3.9 0 0 0 6 13.8Z" fill="#768ca2"/><circle cx="7.8" cy="17.2" r="1.4" fill="#0ea5e9"/><circle cx="11.2" cy="19.4" r="1.4" fill="#38bdf8"/><circle cx="14.6" cy="17.2" r="1.4" fill="#0ea5e9"/><circle cx="17.4" cy="19.4" r="1.3" fill="#38bdf8"/><circle cx="11.2" cy="16.2" r="1.15" fill="#7dd3fc"/>',
+        'blowing-snow': '<path d="M4.5 9.5h10.5a2 2 0 1 0-1.9-2.6M4 13.5h13.5a2 2 0 1 1-1.9 2.6" stroke="#7c94aa" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="18.2" r="1.25" fill="#38bdf8"/><circle cx="12.4" cy="17.8" r="1.25" fill="#38bdf8"/><circle cx="16.6" cy="18.6" r="1.25" fill="#38bdf8"/>',
+        'blizzard': '<path d="M5.6 13.2h11a3.1 3.1 0 0 0 .4-6.16 5 5 0 0 0-9.7-1.2 3.7 3.7 0 0 0-1.7 7.36Z" fill="#6b8299"/><path d="M4.5 16.4h13.5" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.8" cy="19.6" r="1.3" fill="#0ea5e9"/><circle cx="12.2" cy="19.6" r="1.3" fill="#38bdf8"/><circle cx="16.6" cy="19.6" r="1.3" fill="#0ea5e9"/>',
+        'hail': '<path d="M6.2 14.2h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.2Z" fill="#748ba1"/><circle cx="8.8" cy="18.2" r="1.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/><circle cx="12.6" cy="19.4" r="1.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/><circle cx="16.2" cy="18" r="1.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>',
+        'sleet': '<path d="M6.2 14.2h11.4a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6.2 14.2Z" fill="#8298ad"/><path d="M8.8 16.8l1.2 1.5-1.2 1.5-1.2-1.5Z" fill="#38bdf8"/><path d="M12.6 17.6l1.2 1.5-1.2 1.5-1.2-1.5Z" fill="#0284c7"/><path d="M16.2 16.8l1.2 1.5-1.2 1.5-1.2-1.5Z" fill="#38bdf8"/>',
+        'frigid': '<path d="M12 3.5v17M4.6 7.8l14.8 8.4M19.4 7.8 4.6 16.2M10.2 5.2 12 7l1.8-1.8M10.2 18.8 12 17l1.8 1.8" stroke="#0ea5e9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+        'thunderstorms': '<path d="M6 14.6h11.6a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.5-1.3A3.9 3.9 0 0 0 6 14.6Z" fill="#738a9f"/><path d="M12.8 12.6 10.2 17.4h2.5l-1 4.2 4.2-6h-2.5l1.1-3H12.8Z" fill="#eab308"/>',
+        'strong-storms': '<path d="M5.8 14.4h12a3.4 3.4 0 0 0 .5-6.76 5.4 5.4 0 0 0-10.7-1.3A3.9 3.9 0 0 0 5.8 14.4Z" fill="#597087"/><path d="M12.8 12.4 10.2 17.2h2.4l-1 4.2 4.1-5.8h-2.4l1-3.2h-1.5Z" fill="#f59e0b"/><path d="M7.8 16.8l-.9 2.6M16.8 16.8l-.9 2.6" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round"/>',
+        'scattered-thunder-day': '<circle cx="16.8" cy="7.2" r="3" fill="#f59e0b"/><path d="M5.6 14.8h11a3.2 3.2 0 0 0 .4-6.35 5 5 0 0 0-9.7-1.2 3.7 3.7 0 0 0-1.7 7.55Z" fill="#7d94a9"/><path d="M12.4 13.2 10.2 17.4h2.1l-.8 3.6 3.5-5h-2.1l.8-2.8h-1.3Z" fill="#eab308"/>',
+        'scattered-thunder-night': '<path d="M16.8 4.4a3.6 3.6 0 1 0 2.6 5.3 2.8 2.8 0 0 1-2.6-5.3Z" fill="#64748b"/><path d="M5.6 14.8h11a3.2 3.2 0 0 0 .4-6.35 5 5 0 0 0-9.7-1.2 3.7 3.7 0 0 0-1.7 7.55Z" fill="#7d94a9"/><path d="M12.4 13.2 10.2 17.4h2.1l-.8 3.6 3.5-5h-2.1l.8-2.8h-1.3Z" fill="#eab308"/>',
+        'tornado': '<path d="M4.5 6.5h15M6.5 10h11M8.5 13.5h7.5M10 17h4.5M11.5 20h2" stroke="#64748b" stroke-width="1.9" stroke-linecap="round"/>',
+        'hurricane': '<circle cx="12" cy="12" r="3.4" stroke="#64748b" stroke-width="1.9"/><path d="M12 8.6c2.6-2.4 5.4-2.2 6.8-.6M12 15.4c-2.6 2.4-5.4 2.2-6.8.6" stroke="#64748b" stroke-width="1.9" stroke-linecap="round"/>',
+        'fog': '<path d="M6.5 13.2h10.8a3 3 0 0 0 .4-5.95 4.8 4.8 0 0 0-9.4-1.15 3.6 3.6 0 0 0-1.8 7.1Z" fill="#a8b7c6"/><path d="M4.5 16h14M6.5 19h11" stroke="#8597a8" stroke-width="1.8" stroke-linecap="round"/>',
+        'haze': '<path d="M4.5 9h11M7.5 13h12M5 17h11.5" stroke="#8597a8" stroke-width="1.9" stroke-linecap="round"/>',
+        'smoke': '<path d="M4.5 9.2c2-1.4 4-1.4 6 0s4 1.4 6 0M6.5 13.4c2-1.4 4-1.4 6 0s4 1.4 6 0M5 17.6c2-1.4 4-1.4 6 0s4 1.4 6 0" stroke="#788492" stroke-width="1.8" stroke-linecap="round"/>',
+        'dust': '<path d="M4.5 10h11M6.5 14h12" stroke="#b0956a" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="17.8" r="1.1" fill="#c2a373"/><circle cx="11.8" cy="18.2" r="1.1" fill="#c2a373"/><circle cx="16.5" cy="17.5" r="1.1" fill="#c2a373"/>',
+        'windy': '<path d="M3.5 9.5h11a2.3 2.3 0 1 0-2.1-3.1M3.5 13.5h14.5a2.3 2.3 0 1 1-2.1 3.1M5.5 17.5h6.5" stroke="#64829e" stroke-width="1.85" stroke-linecap="round"/>',
+        'hot': '<circle cx="12" cy="12" r="5" fill="#f97316"/><path d="M12 2.2v2.4M12 19.4v2.4M4.5 4.5l1.7 1.7M17.8 17.8l1.7 1.7M2.2 12h2.4M19.4 12h2.4M4.5 19.5l1.7-1.7M17.8 6.2l1.7-1.7" stroke="#ea580c" stroke-width="1.9" stroke-linecap="round"/>',
+        'na': '<circle cx="12" cy="12" r="7.5" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="2.5 2.5"/>'
+      };
+
+      function weatherIconSvg(condition, isDaytime, precipChance, iconCode) {
+        const key = resolveIconKey(condition, isDaytime, precipChance, iconCode);
+        const body = WEATHER_ICON_PATHS[key] || WEATHER_ICON_PATHS['cloudy'];
+        return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">${body}</svg>`;
       }
 
       function sunEventSvg(kind) {
@@ -1155,18 +1305,24 @@
         if (span) span.textContent = dailyLabel;
       }
 
+      function renderForecastMeta() {
+        const metaEl = document.getElementById('forecast-meta');
+        if (!metaEl) return;
+        const clockLabel = formatLiveClockLabel();
+        if (state.liveError) {
+          const errColor = document.body.getAttribute('data-sky-tone') === 'dark' ? '#f87171' : '#dc2626';
+          metaEl.innerHTML = `${escapeHtml(state.data.fullName)} · ${escapeHtml(clockLabel)} · <span style="color:${errColor};font-weight:600;">Offline fallback (${escapeHtml(state.liveError)})</span>`;
+        } else {
+          metaEl.textContent = `${state.data.fullName} · ${clockLabel}`;
+        }
+      }
+
       function renderForecast() {
         const isHourly = state.pane === 'hourly';
         document.getElementById('forecast-heading').textContent = isHourly
           ? `${state.data.shortName} Hourly Forecast`
           : `${state.data.shortName} Daily Forecast`;
-        const metaEl = document.getElementById('forecast-meta');
-        if (state.liveError) {
-          const errColor = document.body.getAttribute('data-sky-tone') === 'dark' ? '#f87171' : '#dc2626';
-          metaEl.innerHTML = `${escapeHtml(state.data.fullName)} · ${escapeHtml(state.data.asOfText)} · <span style="color:${errColor};font-weight:600;">Offline fallback (${escapeHtml(state.liveError)})</span>`;
-        } else {
-          metaEl.textContent = `${state.data.fullName} · ${state.data.asOfText}`;
-        }
+        renderForecastMeta();
 
         const pillBar = document.getElementById('pill-bar');
         const dayHeading = document.getElementById('day-heading');
@@ -1249,7 +1405,7 @@
         const precipClass = precip >= 36 ? 'text-[#0284c7] font-semibold' : 'ink-muted';
         return `
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="shrink-0">${weatherIconSvg(item.condition, item.isDaytime, precip)}</span>
+            <span class="shrink-0">${weatherIconSvg(item.condition, item.isDaytime, precip, item.iconCode)}</span>
             <span class="text-[13px] w-9 shrink-0 ${precipClass}">${precip > 0 ? `${precip}%` : ''}</span>
             <span class="ink-primary truncate text-[16px] font-medium">${escapeHtml(item.condition)}</span>
           </div>
@@ -1558,6 +1714,7 @@
       }
 
       bindEvents();
+      setInterval(renderForecastMeta, 15000);
       renderAll();
       loadWeatherForActiveSource();
     })();
