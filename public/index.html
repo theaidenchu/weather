@@ -562,44 +562,39 @@
     <!-- Main 3-Column Layout: Sidebar + Centered Spacious Forecast Block (right edge slightly past search bar) + Symmetrical Spacer -->
     <div class="grid grid-cols-1 md:grid-cols-[184px_1fr] gap-5 md:gap-8 items-start">
       <!-- Left Sidebar — strictly left-aligned matching official weather.com -->
-      <aside class="md:sticky md:top-5 md:h-[calc(100vh-108px)] flex flex-col justify-between gap-5 text-left" aria-label="Forecast views">
-        <div>
-          <div class="text-[12px] font-medium ink-muted pl-3 mb-2 text-left">Forecasts</div>
-          <nav class="flex md:flex-col gap-1">
-            <button
-              id="pane-hourly"
-              type="button"
-              data-pane="hourly"
-              class="nav-item w-full flex items-center justify-start gap-2.5 px-3 py-2 text-[14px] text-left"
-              aria-current="page"
-            >
-              <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/>
-                <polyline points="12 6 12 12 16 14"/>
-              </svg>
-              <span>Hourly</span>
-            </button>
+      <aside class="md:sticky md:top-5 text-left" aria-label="Forecast views">
+        <div class="text-[12px] font-medium ink-muted pl-3 mb-2 text-left">Forecasts</div>
+        <nav class="flex md:flex-col gap-1">
+          <button
+            id="pane-hourly"
+            type="button"
+            data-pane="hourly"
+            class="nav-item w-full flex items-center justify-start gap-2.5 px-3 py-2 text-[14px] text-left"
+            aria-current="page"
+          >
+            <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>Hourly</span>
+          </button>
 
-            <button
-              id="pane-10day"
-              type="button"
-              data-pane="10day"
-              class="nav-item w-full flex items-center justify-start gap-2.5 px-3 py-2 text-[14px] text-left"
-              aria-current="false"
-            >
-              <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
-                <line x1="16" x2="16" y1="2" y2="6"/>
-                <line x1="8" x2="8" y1="2" y2="6"/>
-                <line x1="3" x2="21" y1="10" y2="10"/>
-              </svg>
-              <span>10 Day</span>
-            </button>
-          </nav>
-        </div>
-
-        <!-- Bottom-left NWS Weather Alerts Box -->
-        <section id="nws-alerts-box" class="mt-auto" aria-label="National Weather Service alerts"></section>
+          <button
+            id="pane-10day"
+            type="button"
+            data-pane="10day"
+            class="nav-item w-full flex items-center justify-start gap-2.5 px-3 py-2 text-[14px] text-left"
+            aria-current="false"
+          >
+            <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+              <line x1="16" x2="16" y1="2" y2="6"/>
+              <line x1="8" x2="8" y1="2" y2="6"/>
+              <line x1="3" x2="21" y1="10" y2="10"/>
+            </svg>
+            <span>10 Day</span>
+          </button>
+        </nav>
       </aside>
 
       <!-- Main Open Forecast Area (scales cleanly to the midpoint between search bar right edge and source selector) -->
@@ -628,6 +623,9 @@
         <div id="forecast-list" class="divide-y hairline"></div>
       </main>
     </div>
+
+    <!-- Grounded bottom-left NWS Weather Alerts indicator (fixed to viewport on desktop) -->
+    <section id="nws-alerts-box" class="mt-6 md:mt-0 md:fixed md:bottom-4 md:left-3 md:w-[184px] md:z-30" aria-label="National Weather Service alerts"></section>
   </div>
 
 
@@ -974,6 +972,9 @@
           for (let i = 0; i < dy.temperatureMax.length; i++) {
             const dayIdx = i * 2;
             const nightIdx = i * 2 + 1;
+            const hasDaySlot = Boolean(dp.iconCode && dp.iconCode[dayIdx] !== null && dp.iconCode[dayIdx] !== undefined)
+              || Boolean(dp.wxPhraseLong && dp.wxPhraseLong[dayIdx] !== null && dp.wxPhraseLong[dayIdx] !== undefined);
+            const useNightSlot = i === 0 && !hasDaySlot;
             const highF =
               numOrNull(dy.temperatureMax[i]) ??
               numOrNull(dy.calendarDayTemperatureMax && dy.calendarDayTemperatureMax[i]) ??
@@ -988,14 +989,14 @@
             const windDirDeg = numOrNull(pickDp(dp.windDirection, dayIdx, nightIdx));
 
             dailyList.push({
-              label: i === 0 ? 'Today' : parsedDate.dayLabel,
+              label: i === 0 ? (useNightSlot ? 'Tonight' : 'Today') : parsedDate.dayLabel,
               highF,
               lowF,
               feelsHighF: numOrNull(pickDp(dp.temperatureHeatIndex, dayIdx, nightIdx)) ?? highF,
               feelsLowF: numOrNull(pickDp(dp.temperatureWindChill, dayIdx, nightIdx)) ?? lowF,
               condition: expandConditionPhrase(pickDp(dp.wxPhraseLong, dayIdx, nightIdx) || pickDp(dp.wxPhraseShort, dayIdx, nightIdx) || 'Partly Cloudy'),
               iconCode: numOrNull(pickDp(dp.iconCode, dayIdx, nightIdx)),
-              isDaytime: true,
+              isDaytime: !useNightSlot,
               precipChance: numOrNull(pickDp(dp.precipChance, dayIdx, nightIdx)) ?? 0,
               windMph: numOrNull(pickDp(dp.windSpeed, dayIdx, nightIdx)) ?? 0,
               windGustMph: numOrNull(pickDp(dp.windGust, dayIdx, nightIdx)),
@@ -1031,13 +1032,6 @@
         const daysRaw = (w.forecast && Array.isArray(w.forecast.days)) ? w.forecast.days : [];
         const sunEvents = [];
         const hourlyRaw = [];
-
-        // Find the first hourly entry so current observation can fall back on its precip chance if missing
-        let firstHourly = null;
-        for (let d = 0; d < daysRaw.length && !firstHourly; d++) {
-          const hrs = Array.isArray(daysRaw[d].hourly) ? daysRaw[d].hourly : [];
-          if (hrs.length > 0) firstHourly = hrs[0];
-        }
 
         // Parse current observation as "Now" so hourly forecast rows stay on their true clock hours
         // (matching weather.com's time alignment: "Now" = w.current, next row = next clock hour)
@@ -1444,8 +1438,26 @@
         return dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
       }
 
+      function parseIsoDateParts(isoStr) {
+        if (!isoStr) return null;
+        const m = String(isoStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return null;
+        const y = parseInt(m[1], 10);
+        const mo = parseInt(m[2], 10);
+        const d = parseInt(m[3], 10);
+        const utcDt = new Date(Date.UTC(y, mo - 1, d, 12, 0, 0));
+        if (Number.isNaN(utcDt.getTime())) return null;
+        return { y, mo, d, dow: utcDt.getUTCDay() };
+      }
+
       function parseDayMeta(isoStr, dayOfWeekStr, idx) {
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const parts = parseIsoDateParts(isoStr);
+        if (parts) {
+          const dNum = String(parts.d).padStart(2, '0');
+          const dName = dayOfWeekStr ? String(dayOfWeekStr).slice(0, 3) : days[parts.dow];
+          return { dayLabel: `${dName} ${dNum}` };
+        }
         if (isoStr) {
           const dt = new Date(isoStr);
           if (!Number.isNaN(dt.getTime())) {
@@ -1477,6 +1489,12 @@
       }
 
       function formatFullDayHeading(isoStr) {
+        const parts = parseIsoDateParts(isoStr);
+        if (parts) {
+          const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+          const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+          return `${weekdays[parts.dow]}, ${months[parts.mo - 1]} ${parts.d}`;
+        }
         if (!isoStr) return 'Friday, January 1';
         const dt = new Date(isoStr);
         if (Number.isNaN(dt.getTime())) return 'Friday, January 1';
@@ -1718,25 +1736,21 @@
 
 
       function resolveTwcIconCode(condition, isDaytime, precipChance, iconCode, isCurrentObs) {
-        const precip = numOrNull(precipChance) ?? 0;
         const hasExplicitCode = iconCode !== null && iconCode !== undefined && Number.isFinite(Number(iconCode));
-        if (isCurrentObs && hasExplicitCode) {
-          const c = Math.round(Number(iconCode));
-          if (c >= 0 && c <= 47) return c;
-        }
-        const resolvedKey = resolveIconKey(condition, isDaytime, precipChance, iconCode);
-        if (precip >= 30 && resolvedKey === 'showers') return 11;
         if (hasExplicitCode) {
           const c = Math.round(Number(iconCode));
           if (c >= 0 && c <= 47) return c;
         }
+        const resolvedKey = resolveIconKey(condition, isDaytime, precipChance, iconCode);
         return ICON_KEY_TO_TWC_CODE[resolvedKey] ?? 26;
       }
 
       function weatherIconSvg(condition, isDaytime, precipChance, iconCode, isCurrentObs) {
         const code = resolveTwcIconCode(condition, isDaytime, precipChance, iconCode, isCurrentObs);
         const padded = String(code).padStart(2, '0');
-        return `<img src="https://s.w-x.co/wx-next-dev/${padded}.png" alt="" width="28" height="28" class="w-7 h-7 object-contain shrink-0 block" loading="lazy" />`;
+        const fallbackKey = TWC_CODE_TO_ICON[code] || resolveIconKey(condition, isDaytime, precipChance, iconCode);
+        const svgInner = WEATHER_ICON_PATHS[fallbackKey] || WEATHER_ICON_PATHS.cloudy;
+        return `<img src="https://s.w-x.co/wx-next-dev/${padded}.png" alt="" width="28" height="28" class="w-7 h-7 object-contain shrink-0 block" loading="lazy" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 24 24&quot; class=&quot;w-7 h-7 shrink-0 block&quot; aria-hidden=&quot;true&quot;>${svgInner.replace(/"/g, '&quot;')}</svg>'" />`;
       }
 
       function sunEventSvg(kind) {
@@ -1857,11 +1871,9 @@
 
         if (state.alertsStatus === 'loading') {
           box.innerHTML = `
-            <div class="alerts-card px-3 py-2.5">
-              <div class="flex items-center gap-2 text-[11.5px] ink-muted">
-                <svg class="w-3.5 h-3.5 shrink-0 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
-                <span>Checking NWS alerts…</span>
-              </div>
+            <div class="flex items-center gap-1.5 pl-3 text-[11px] ink-muted select-none">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:#94a3b8;"></span>
+              <span>Checking ~ NWS</span>
             </div>
           `;
           renderAlertModal();
@@ -1870,14 +1882,9 @@
 
         if (state.alertsStatus === 'unsupported') {
           box.innerHTML = `
-            <div class="alerts-card px-3 py-2.5">
-              <div class="flex items-center gap-2 text-[11.5px] ink-muted">
-                <svg class="w-3.5 h-3.5 shrink-0 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                <div class="min-w-0">
-                  <div class="font-semibold ink-secondary leading-tight">No NWS coverage</div>
-                  <div class="text-[10.5px] opacity-80 mt-0.5">US locations only</div>
-                </div>
-              </div>
+            <div class="flex items-center gap-1.5 pl-3 text-[11px] ink-muted select-none">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:#94a3b8;"></span>
+              <span>US only ~ NWS</span>
             </div>
           `;
           renderAlertModal();
@@ -1886,11 +1893,10 @@
 
         if (state.alertsStatus === 'error') {
           box.innerHTML = `
-            <div class="alerts-card px-3 py-2.5">
-              <div class="flex items-center justify-between gap-2 text-[11.5px]">
-                <span class="ink-muted">Alerts unavailable</span>
-                <button type="button" data-alerts-retry="true" class="font-semibold underline ink-secondary shrink-0">Retry</button>
-              </div>
+            <div class="flex items-center gap-1.5 pl-3 text-[11px] ink-muted select-none">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:#ef4444;"></span>
+              <span>Unavailable ~ NWS</span>
+              <button type="button" data-alerts-retry="true" class="underline ink-secondary ml-0.5">Retry</button>
             </div>
           `;
           renderAlertModal();
@@ -1899,14 +1905,9 @@
 
         if (!state.alerts.length) {
           box.innerHTML = `
-            <div class="alerts-card px-3 py-2.5">
-              <div class="flex items-center gap-2 text-[11.5px]">
-                <svg class="w-3.5 h-3.5 shrink-0" style="color:#16a34a;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                <div class="min-w-0">
-                  <div class="font-semibold ink-secondary leading-tight">No active alerts</div>
-                  <div class="text-[10.5px] ink-muted mt-0.5">NWS · Live</div>
-                </div>
-              </div>
+            <div class="flex items-center gap-1.5 pl-3 text-[11px] ink-muted select-none">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:#22c55e;"></span>
+              <span>No Alerts ~ NWS</span>
             </div>
           `;
           renderAlertModal();
@@ -1971,7 +1972,7 @@
       function renderForecastMeta() {
         const metaEl = document.getElementById('forecast-meta');
         if (!metaEl) return;
-        const clockLabel = formatLiveClockLabel();
+        const clockLabel = state.data.asOfText || formatLiveClockLabel();
         if (state.liveError) {
           const errColor = document.body.getAttribute('data-sky-tone') === 'dark' ? '#f87171' : '#dc2626';
           metaEl.innerHTML = `${escapeHtml(state.data.fullName)} · ${escapeHtml(clockLabel)} · <span style="color:${errColor};font-weight:600;">Offline fallback (${escapeHtml(state.liveError)})</span>`;
