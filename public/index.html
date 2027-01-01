@@ -467,8 +467,8 @@
       <main class="min-w-0 max-w-[740px] pt-1">
         <!-- Forecast Title + Location/Timestamp -->
         <div class="mb-4">
-          <h1 id="forecast-heading" class="font-display ink-primary text-[22px] sm:text-[24px] font-bold">Avila Beach Hourly Forecast</h1>
-          <p id="forecast-meta" class="ink-muted text-xs sm:text-[13px] mt-1">Avila Beach, California · As of 10:25 AM PST</p>
+          <h1 id="forecast-heading" class="font-display ink-primary text-[22px] sm:text-[24px] font-bold">Cupertino Hourly Forecast</h1>
+          <p id="forecast-meta" class="ink-muted text-xs sm:text-[13px] mt-1">Cupertino, California · As of 10:25 AM PST</p>
         </div>
 
         <!-- Standalone Top Pill Bar: Overview, Feels Like, Wind, UV Index -->
@@ -508,15 +508,15 @@
       };
 
       const DEFAULT_LOCATION = {
-        shortName: 'Avila Beach',
-        fullName: 'Avila Beach, California',
-        lat: 35.17997,
-        lon: -120.73184
+        shortName: 'Cupertino',
+        fullName: 'Cupertino, California',
+        lat: 37.323,
+        lon: -122.0322
       };
 
       function loadSavedPrefs() {
         try {
-          const raw = localStorage.getItem('skyline_weather_prefs_v2');
+          const raw = localStorage.getItem('skyline_weather_prefs_v3');
           if (!raw) return null;
           const p = JSON.parse(raw);
           if (p && p.location && Number.isFinite(p.location.lat) && Number.isFinite(p.location.lon)) {
@@ -529,7 +529,7 @@
       function savePrefs() {
         try {
           localStorage.setItem(
-            'skyline_weather_prefs_v2',
+            'skyline_weather_prefs_v3',
             JSON.stringify({ source: state.source, location: state.location })
           );
         } catch (_) {}
