@@ -723,7 +723,7 @@
               label: i === 0 ? 'Now' : formatHourLabel(iso, i),
               tempF,
               feelsLikeF: numOrNull(hr.temperatureFeelsLike && hr.temperatureFeelsLike[i]) ?? tempF,
-              condition: (hr.wxPhraseShort && hr.wxPhraseShort[i]) || (hr.wxPhraseLong && hr.wxPhraseLong[i]) || 'Fair',
+              condition: expandConditionPhrase((hr.wxPhraseLong && hr.wxPhraseLong[i]) || (hr.wxPhraseShort && hr.wxPhraseShort[i]) || 'Fair'),
               precipChance: numOrNull(hr.precipChance && hr.precipChance[i]) ?? 0,
               precipIn: numOrNull(hr.qpf && hr.qpf[i]) ?? 0,
               windMph: numOrNull(hr.windSpeed && hr.windSpeed[i]) ?? 0,
@@ -769,7 +769,7 @@
               lowF,
               feelsHighF: numOrNull(pickDp(dp.temperatureHeatIndex, dayIdx, nightIdx)) ?? highF,
               feelsLowF: numOrNull(pickDp(dp.temperatureWindChill, dayIdx, nightIdx)) ?? lowF,
-              condition: pickDp(dp.wxPhraseShort, dayIdx, nightIdx) || pickDp(dp.wxPhraseLong, dayIdx, nightIdx) || 'Partly Cloudy',
+              condition: expandConditionPhrase(pickDp(dp.wxPhraseLong, dayIdx, nightIdx) || pickDp(dp.wxPhraseShort, dayIdx, nightIdx) || 'Partly Cloudy'),
               precipChance: numOrNull(pickDp(dp.precipChance, dayIdx, nightIdx)) ?? 0,
               windMph: numOrNull(pickDp(dp.windSpeed, dayIdx, nightIdx)) ?? 0,
               windGustMph: numOrNull(pickDp(dp.windGust, dayIdx, nightIdx)),
@@ -937,6 +937,20 @@
         return Number.isFinite(n) ? n : null;
       }
 
+      function expandConditionPhrase(str) {
+        return String(str || '')
+          .replace(/\bM\s+(Cloudy|Sunny|Clear)\b/gi, 'Mostly $1')
+          .replace(/\bP\s+(Cloudy|Sunny|Clear)\b/gi, 'Partly $1')
+          .replace(/\bShwrs\b/gi, 'Showers')
+          .replace(/\bT-Storms\b/gi, 'Thunderstorms')
+          .replace(/\bT-Storm\b/gi, 'Thunderstorm')
+          .replace(/\bIso\b/gi, 'Isolated')
+          .replace(/\bSct\b/gi, 'Scattered')
+          .replace(/\bLt\b/gi, 'Light')
+          .replace(/\bHvy\b/gi, 'Heavy')
+          .trim();
+      }
+
       function escapeHtml(str) {
         return String(str ?? '')
           .replace(/&/g, '&amp;')
@@ -1057,18 +1071,19 @@
         return 'clear-day';
       }
 
-      function weatherIconSvg(condition, isDaytime) {
+      function weatherIconSvg(condition, isDaytime, precipChance) {
         const c = String(condition || '').toLowerCase();
         const night = isDaytime === false;
+        const precip = Math.round(precipChance || 0);
         if (c.includes('thunder') || c.includes('storm')) {
           return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 15h11a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 6.6 4 4 0 0 0 6.5 15Z" fill="#7c93a6"/><path d="M13 13l-2.5 5h2.5l-1 4 4-6h-2.5l1-3H13Z" fill="#eab308"/></svg>`;
         }
-        if (c.includes('heavy rain') || c.includes('rain') || c.includes('shower') || c.includes('drizzle')) {
-          const heavy = c.includes('heavy');
-          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 14.5h11a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 6.1 4 4 0 0 0 6.5 14.5Z" fill="${heavy ? '#647d94' : '#859db0'}"/><path d="M9 17.5l-1 2.8M12.5 17.5l-1 2.8M16 17.5l-1 2.8" stroke="#0284c7" stroke-width="${heavy ? '1.8' : '1.5'}" stroke-linecap="round"/></svg>`;
-        }
         if (c.includes('snow') || c.includes('sleet')) {
           return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 14.5h11a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 6.1 4 4 0 0 0 6.5 14.5Z" fill="#94a3b8"/><circle cx="9" cy="19" r="1.2" fill="#38bdf8"/><circle cx="13" cy="20" r="1.2" fill="#38bdf8"/><circle cx="16.5" cy="18.5" r="1.2" fill="#38bdf8"/></svg>`;
+        }
+        if (c.includes('heavy rain') || c.includes('rain') || c.includes('shower') || c.includes('drizzle') || precip >= 36) {
+          const heavy = c.includes('heavy');
+          return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 14.5h11a3.5 3.5 0 0 0 .5-6.96A5.5 5.5 0 0 0 7.3 6.1 4 4 0 0 0 6.5 14.5Z" fill="${heavy ? '#647d94' : '#859db0'}"/><path d="M9 17.5l-1 2.8M12.5 17.5l-1 2.8M16 17.5l-1 2.8" stroke="#0284c7" stroke-width="${heavy ? '1.8' : '1.5'}" stroke-linecap="round"/></svg>`;
         }
         if (c.includes('partly') || c.includes('mostly sunny')) {
           if (night) {
@@ -1145,9 +1160,13 @@
         document.getElementById('forecast-heading').textContent = isHourly
           ? `${state.data.shortName} Hourly Forecast`
           : `${state.data.shortName} Daily Forecast`;
-        document.getElementById('forecast-meta').textContent = state.liveError
-          ? `${state.data.fullName} · ${state.data.asOfText} · Offline fallback (${state.liveError})`
-          : `${state.data.fullName} · ${state.data.asOfText}`;
+        const metaEl = document.getElementById('forecast-meta');
+        if (state.liveError) {
+          const errColor = document.body.getAttribute('data-sky-tone') === 'dark' ? '#f87171' : '#dc2626';
+          metaEl.innerHTML = `${escapeHtml(state.data.fullName)} · ${escapeHtml(state.data.asOfText)} · <span style="color:${errColor};font-weight:600;">Offline fallback (${escapeHtml(state.liveError)})</span>`;
+        } else {
+          metaEl.textContent = `${state.data.fullName} · ${state.data.asOfText}`;
+        }
 
         const pillBar = document.getElementById('pill-bar');
         const dayHeading = document.getElementById('day-heading');
@@ -1227,12 +1246,12 @@
 
       function skyConditionCell(item) {
         const precip = Math.round(item.precipChance || 0);
-        const precipClass = precip >= 20 ? 'text-[#0284c7] font-semibold' : 'ink-muted';
+        const precipClass = precip >= 36 ? 'text-[#0284c7] font-semibold' : 'ink-muted';
         return `
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="shrink-0">${weatherIconSvg(item.condition, item.isDaytime)}</span>
+            <span class="shrink-0">${weatherIconSvg(item.condition, item.isDaytime, precip)}</span>
             <span class="text-[13px] w-9 shrink-0 ${precipClass}">${precip > 0 ? `${precip}%` : ''}</span>
-            <span class="ink-primary truncate text-[15px]">${escapeHtml(item.condition)}</span>
+            <span class="ink-primary truncate text-[16px] font-medium">${escapeHtml(item.condition)}</span>
           </div>
         `;
       }
