@@ -3,11 +3,7 @@ const WEATHER_COM_KEYS = [
   '6532d6454b8aa370768e63d6ba5a832e',
   'e1f10a1e78da46f5b10a1e78da96f525'
 ];
-const MSN_KEY = 'j5i4gDqHL6nGYwx5wi5kRhXjtf2c5qgFX9fzfk0TOo';
-const MSN_APP_ID = '9e21380c-ff19-4c78-b4ea-19558e93a5d3';
-
-const BROWSER_UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const MSN_KEY = '0QfOX3Vn51YCzitbLaRkTTBadtWpgTN8NZLW0C1SEM';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -36,7 +32,10 @@ export default {
       if (!coords) return new Response(JSON.stringify({ error: 'Invalid lat/lon' }), { status: 400, headers: JSON_HEADERS });
       const keys = env.WEATHER_COM_KEY ? [env.WEATHER_COM_KEY, ...WEATHER_COM_KEYS] : WEATHER_COM_KEYS;
       const opts = {
-        headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA },
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+        },
         cf: { cacheTtl: 120, cacheEverything: true }
       };
       let lastStatuses = [];
@@ -67,15 +66,11 @@ export default {
       const coords = parseCoords(url);
       if (!coords) return new Response(JSON.stringify({ error: 'Invalid lat/lon' }), { status: 400, headers: JSON_HEADERS });
       const key = env.MSN_KEY || MSN_KEY;
-      const baseQs = `apikey=${encodeURIComponent(key)}&ocid=msftweather&cm=en-us&it=web&scn=ANON&units=F&appId=${MSN_APP_ID}&wrapodata=false&cuthour=true&region=us&market=en-us&locale=en-us&lat=${coords.lat}&lon=${coords.lon}`;
-      const opts = {
-        headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA },
+      const target = `https://api.msn.com/weather/overview?apikey=${encodeURIComponent(key)}&ocid=ansmsweather&cm=en-us&lat=${coords.lat}&lon=${coords.lon}&units=F&days=15&hourly=true`;
+      const res = await fetch(target, {
+        headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' },
         cf: { cacheTtl: 300, cacheEverything: true }
-      };
-      let res = await fetch(`https://assets.msn.com/service/weather/overview?${baseQs}&days=15`, opts);
-      if (!res.ok) {
-        res = await fetch(`https://assets.msn.com/service/weather/overview?${baseQs}&days=10`, opts);
-      }
+      });
       if (!res.ok) {
         return new Response(JSON.stringify({ error: 'Upstream MSN error', status: res.status }), { status: 502, headers: JSON_HEADERS });
       }
