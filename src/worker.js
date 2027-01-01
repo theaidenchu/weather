@@ -118,6 +118,48 @@ export default {
       );
     }
 
+    if (url.pathname === '/api/alerts') {
+      const coords = parseCoords(url);
+      if (!coords) {
+        return new Response(JSON.stringify({ error: 'Invalid lat/lon' }), { status: 400, headers: JSON_HEADERS });
+      }
+      const target = `https://api.weather.gov/alerts/active?point=${coords.lat},${coords.lon}&status=actual`;
+      try {
+        const res = await fetch(target, {
+          headers: {
+            Accept: 'application/geo+json',
+            'User-Agent': 'SkylineWeather/1.0 (https://skyline-weather.local)'
+          },
+          cf: { cacheTtl: 120, cacheEverything: true }
+        });
+        if (res.status === 400 || res.status === 404) {
+          return new Response(JSON.stringify({ features: [], unsupported: true }), {
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'public, max-age=300'
+            }
+          });
+        }
+        if (res.ok) {
+          return new Response(await res.text(), {
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'public, max-age=120'
+            }
+          });
+        }
+        return new Response(
+          JSON.stringify({ error: 'Upstream NWS error', status: res.status }),
+          { status: 502, headers: JSON_HEADERS }
+        );
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ error: 'Upstream NWS fetch failed' }),
+          { status: 502, headers: JSON_HEADERS }
+        );
+      }
+    }
+
     return env.ASSETS.fetch(request);
   }
 };
