@@ -1,4 +1,7 @@
-const WEATHER_COM_KEY = 'e1f10a1e78da46f5b10a1e78da96f525';
+const WEATHER_COM_KEYS = [
+  '6532d6454b8aa370768e63d6ba5a832e',
+  'e1f10a1e78da46f5b10a1e78da96f525'
+];
 const MSN_KEY = '0QfOX3Vn51YCzitbLaRkTTBadtWpgTN8NZLW0C1SEM';
 
 const JSON_HEADERS = {
@@ -26,23 +29,36 @@ export default {
     if (url.pathname === '/api/weathercom') {
       const coords = parseCoords(url);
       if (!coords) return new Response(JSON.stringify({ error: 'Invalid lat/lon' }), { status: 400, headers: JSON_HEADERS });
-      const key = env.WEATHER_COM_KEY || WEATHER_COM_KEY;
-      const qs = `geocode=${coords.lat},${coords.lon}&units=e&language=en-US&format=json&apiKey=${encodeURIComponent(key)}`;
-      const opts = { headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' }, cf: { cacheTtl: 120, cacheEverything: true } };
-
-      const [obsRes, hourlyRes, dailyRes] = await Promise.all([
-        fetch(`https://api.weather.com/v3/wx/observations/current?${qs}`, opts),
-        fetch(`https://api.weather.com/v3/wx/forecast/hourly/2day?${qs}`, opts),
-        fetch(`https://api.weather.com/v3/wx/forecast/daily/15day?${qs}`, opts)
-      ]);
-      if (!obsRes.ok || !hourlyRes.ok || !dailyRes.ok) {
-        return new Response(
-          JSON.stringify({ error: 'Upstream weather.com error', status: [obsRes.status, hourlyRes.status, dailyRes.status] }),
-          { status: 502, headers: JSON_HEADERS }
-        );
+      const keys = env.WEATHER_COM_KEY ? [env.WEATHER_COM_KEY, ...WEATHER_COM_KEYS] : WEATHER_COM_KEYS;
+      const opts = {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+        },
+        cf: { cacheTtl: 120, cacheEverything: true }
+      };
+      let lastStatuses = [];
+      for (const key of keys) {
+        const qs = `geocode=${coords.lat},${coords.lon}&units=e&language=en-US&format=json&apiKey=${encodeURIComponent(key)}`;
+        const [obsRes, hourlyRes, dailyRes] = await Promise.all([
+          fetch(`https://api.weather.com/v3/wx/observations/current?${qs}`, opts),
+          fetch(`https://api.weather.com/v3/wx/forecast/hourly/2day?${qs}`, opts),
+          fetch(`https://api.weather.com/v3/wx/forecast/daily/15day?${qs}`, opts)
+        ]);
+        lastStatuses = [obsRes.status, hourlyRes.status, dailyRes.status];
+        if (obsRes.ok || hourlyRes.ok || dailyRes.ok) {
+          const [obs, hourly, daily] = await Promise.all([
+            obsRes.ok ? obsRes.json() : null,
+            hourlyRes.ok ? hourlyRes.json() : null,
+            dailyRes.ok ? dailyRes.json() : null
+          ]);
+          return new Response(JSON.stringify({ obs, hourly, daily }), { headers: WEATHER_COM_HEADERS });
+        }
       }
-      const [obs, hourly, daily] = await Promise.all([obsRes.json(), hourlyRes.json(), dailyRes.json()]);
-      return new Response(JSON.stringify({ obs, hourly, daily }), { headers: WEATHER_COM_HEADERS });
+      return new Response(
+        JSON.stringify({ error: 'Upstream weather.com error', status: lastStatuses }),
+        { status: 502, headers: JSON_HEADERS }
+      );
     }
 
     if (url.pathname === '/api/msn') {
