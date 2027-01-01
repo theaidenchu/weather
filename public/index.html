@@ -574,29 +574,43 @@
       // 2. SINGLE SOURCE OF TRUTH STATE & IN-MEMORY CACHE
       // =========================================================================
       const saved = loadSavedPrefs();
-      function paneFromPathname(pathname) {
+      const savedSource = saved && (saved.source === 'weather.com' || saved.source === 'msn') ? saved.source : 'weather.com';
+      function routeFromPathname(pathname, fallbackSource) {
         const p = String(pathname || '').toLowerCase().replace(/\/+$/, '');
-        if (p === '/tenday' || p === '/10day') return '10day';
-        return 'hourly';
+        const parts = p.split('/').filter(Boolean);
+        let source = fallbackSource === 'msn' ? 'msn' : 'weather.com';
+        let rest = parts;
+        if (parts[0] === 'msn') {
+          source = 'msn';
+          rest = parts.slice(1);
+        } else if (parts[0] === 'weathercom' || parts[0] === 'weather.com' || parts[0] === 'weather') {
+          source = 'weather.com';
+          rest = parts.slice(1);
+        }
+        const pane = rest[0] === 'tenday' || rest[0] === '10day' ? '10day' : 'hourly';
+        return { source, pane };
       }
-      function pathForPane(pane) {
-        return pane === '10day' ? '/tenday' : '/hourbyhour';
+      function sourceSlug(source) {
+        return source === 'msn' ? 'msn' : 'weathercom';
+      }
+      function pathForRoute(source, pane) {
+        return `/${sourceSlug(source)}/${pane === '10day' ? 'tenday' : 'hourbyhour'}`;
       }
       function titleForPane(pane) {
         return pane === '10day' ? '10-Day Weather+' : 'Hourly Weather+';
       }
 
-      const initialPane = paneFromPathname(window.location.pathname);
+      const initialRoute = routeFromPathname(window.location.pathname, savedSource);
       const state = {
-        source: saved && (saved.source === 'weather.com' || saved.source === 'msn') ? saved.source : 'weather.com',
-        pane: initialPane,     // 'hourly' | '10day'
+        source: initialRoute.source,
+        pane: initialRoute.pane, // 'hourly' | '10day'
         tab: 'overview',         // 'overview' | 'feelsLike' | 'wind' | 'uv'
         expandedDayIndex: null,
         isLoading: false,
         liveError: null,
         location: saved ? saved.location : { ...DEFAULT_LOCATION },
         data: createGroundedSnapshot(
-          saved && saved.source === 'msn' ? 'msn' : 'weather.com',
+          initialRoute.source,
           saved ? saved.location : DEFAULT_LOCATION
         )
       };
@@ -1789,42 +1803,39 @@
       }
 
       function bindEvents() {
-        document.getElementById('src-weathercom').addEventListener('click', () => {
-          if (state.source === 'weather.com') return;
-          state.source = 'weather.com';
-          savePrefs();
-          renderHeader();
-          loadWeatherForActiveSource();
-        });
-        document.getElementById('src-msn').addEventListener('click', () => {
-          if (state.source === 'msn') return;
-          state.source = 'msn';
-          savePrefs();
-          renderHeader();
-          loadWeatherForActiveSource();
-        });
-
-        function navigatePane(nextPane, push) {
-          if (state.pane === nextPane && push !== false) return;
+        function navigateRoute(nextSource, nextPane, push) {
+          const sourceChanged = nextSource !== state.source;
+          const paneChanged = nextPane !== state.pane;
+          if (!sourceChanged && !paneChanged && push !== false) return;
+          state.source = nextSource;
           state.pane = nextPane;
-          state.expandedDayIndex = null;
+          if (paneChanged) state.expandedDayIndex = null;
+          if (sourceChanged) savePrefs();
           if (push !== false && hasSameOriginApi()) {
-            const targetPath = pathForPane(nextPane);
+            const targetPath = pathForRoute(nextSource, nextPane);
             if (window.location.pathname !== targetPath) {
-              history.pushState({ pane: nextPane }, '', targetPath);
+              history.pushState({ source: nextSource, pane: nextPane }, '', targetPath);
             }
           }
           document.title = titleForPane(nextPane);
-          renderAll();
+          if (paneChanged) {
+            renderAll();
+          } else {
+            renderHeader();
+          }
           loadWeatherForActiveSource();
         }
 
-        document.getElementById('pane-hourly').addEventListener('click', () => navigatePane('hourly'));
-        document.getElementById('pane-10day').addEventListener('click', () => navigatePane('10day'));
+        document.getElementById('src-weathercom').addEventListener('click', () => navigateRoute('weather.com', state.pane, true));
+        document.getElementById('src-msn').addEventListener('click', () => navigateRoute('msn', state.pane, true));
+        document.getElementById('pane-hourly').addEventListener('click', () => navigateRoute(state.source, 'hourly', true));
+        document.getElementById('pane-10day').addEventListener('click', () => navigateRoute(state.source, '10day', true));
 
         window.addEventListener('popstate', () => {
-          const nextPane = paneFromPathname(window.location.pathname);
-          if (nextPane !== state.pane) navigatePane(nextPane, false);
+          const nextRoute = routeFromPathname(window.location.pathname, state.source);
+          if (nextRoute.source !== state.source || nextRoute.pane !== state.pane) {
+            navigateRoute(nextRoute.source, nextRoute.pane, false);
+          }
         });
 
         ['overview', 'feelsLike', 'wind', 'uv'].forEach((tabId) => {
@@ -1854,9 +1865,9 @@
       }
 
       if (hasSameOriginApi()) {
-        const canonicalPath = pathForPane(state.pane);
+        const canonicalPath = pathForRoute(state.source, state.pane);
         if (window.location.pathname !== canonicalPath) {
-          history.replaceState({ pane: state.pane }, '', canonicalPath);
+          history.replaceState({ source: state.source, pane: state.pane }, '', canonicalPath);
         }
       }
       bindEvents();
