@@ -895,6 +895,50 @@
         const sunEvents = [];
         const hourlyRaw = [];
 
+        // Find the first hourly entry so current observation can fall back on its precip chance if missing
+        let firstHourly = null;
+        for (let d = 0; d < daysRaw.length && !firstHourly; d++) {
+          const hrs = Array.isArray(daysRaw[d].hourly) ? daysRaw[d].hourly : [];
+          if (hrs.length > 0) firstHourly = hrs[0];
+        }
+
+        // Parse current observation as "Now" so hourly forecast rows stay on their true clock hours
+        // (matching weather.com's time alignment: "Now" = w.current, next row = next clock hour)
+        const hasCurrentObs = Boolean(cur && numOrNull(cur.temp) !== null);
+        const curTimeIso = cur.created || cur.valid || null;
+        const curEpochMs = parseIsoMs(curTimeIso);
+        const curDayHeading = formatFullDayHeading(curTimeIso);
+        const curHour = extractHour(curTimeIso);
+
+        if (hasCurrentObs) {
+          const curTemp = numOrNull(cur.temp);
+          const curPrecip =
+            numOrNull(cur.precip) ??
+            (numOrNull(cur.rainAmount) > 0
+              ? 100
+              : (firstHourly ? numOrNull(firstHourly.precip) : null)) ??
+            0;
+          const curWind = parseWindDirection(cur.windDir);
+          hourlyRaw.push({
+            kind: 'hour',
+            epochMs: curEpochMs,
+            dayHeading: curDayHeading,
+            label: 'Now',
+            tempF: curTemp,
+            feelsLikeF: numOrNull(cur.feels) ?? curTemp,
+            condition: cur.cap || cur.pvdrCap || 'Fair',
+            precipChance: curPrecip,
+            precipIn: numOrNull(cur.rainAmount) ?? 0,
+            windMph: numOrNull(cur.windSpd) ?? 0,
+            windGustMph: numOrNull(cur.windGust),
+            windDir: curWind.cardinal,
+            windDeg: curWind.deg,
+            humidity: numOrNull(cur.rh) ?? 0,
+            uvIndex: numOrNull(cur.uv) ?? 0,
+            isDaytime: cur.isDay !== undefined ? Boolean(cur.isDay) : isDayHour(curHour)
+          });
+        }
+
         for (let d = 0; d < daysRaw.length; d++) {
           const almanac = daysRaw[d].almanac || (daysRaw[d].daily && daysRaw[d].daily.almanac);
           if (almanac) {
@@ -913,12 +957,26 @@
             const item = hrs[h];
             const tempF = numOrNull(item.temp);
             if (tempF === null) continue;
+            const itemIso = item.valid;
+            const itemMs = parseIsoMs(itemIso);
+            const itemDayHeading = formatFullDayHeading(itemIso);
+            const itemHour = extractHour(itemIso);
+
+            // Skip current or past hours so "Now" isn't duplicated and the next row is the upcoming clock hour
+            if (hasCurrentObs && curTimeIso) {
+              const sameDay = itemDayHeading === curDayHeading;
+              const isCurrentOrPastHour =
+                (sameDay && itemHour === curHour) ||
+                (curEpochMs !== null && itemMs !== null && itemMs <= curEpochMs);
+              if (isCurrentOrPastHour) continue;
+            }
+
             const parsedWind = parseWindDirection(item.windDir);
             hourlyRaw.push({
               kind: 'hour',
-              epochMs: parseIsoMs(item.valid),
-              dayHeading: formatFullDayHeading(item.valid),
-              label: hourlyRaw.length === 0 ? 'Now' : formatHourLabel(item.valid, hourlyRaw.length),
+              epochMs: itemMs,
+              dayHeading: itemDayHeading,
+              label: !hasCurrentObs && hourlyRaw.length === 0 ? 'Now' : formatHourLabel(itemIso, hourlyRaw.length),
               tempF,
               feelsLikeF: numOrNull(item.feels) ?? tempF,
               condition: item.cap || item.pvdrCap || 'Fair',
@@ -930,7 +988,7 @@
               windDeg: parsedWind.deg,
               humidity: numOrNull(item.rh) ?? 0,
               uvIndex: numOrNull(item.uv) ?? 0,
-              isDaytime: item.isDay !== undefined ? Boolean(item.isDay) : isDayHour(extractHour(item.valid))
+              isDaytime: item.isDay !== undefined ? Boolean(item.isDay) : isDayHour(itemHour)
             });
           }
         }
@@ -959,12 +1017,11 @@
           });
         }
 
-        const iso = cur.created || cur.valid || (hourlyRaw[0] ? null : null);
-        const localHour = extractHour(iso);
+        const localHour = extractHour(curTimeIso);
         return {
           shortName: loc.shortName,
           fullName: loc.fullName,
-          asOfText: formatAsOfLabel(iso),
+          asOfText: formatAsOfLabel(curTimeIso),
           source: 'msn',
           isDaytime: cur.isDay !== undefined ? Boolean(cur.isDay) : isDayHour(localHour),
           localHour,
