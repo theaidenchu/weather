@@ -502,7 +502,7 @@
       // =========================================================================
       const API_CONFIG = {
         weatherComApiKey: 'e1f10a1e78da46f5b10a1e78da96f525',
-        msnApiKey: 'j5i4gDqhi6nP1O5472o38472o38472',
+        msnApiKey: '0QfOX3Vn51YCzitbLaRkTTBadtWpgTN8NZLW0C1SEM',
         cacheTtlMs: 5 * 60 * 1000
       };
 
@@ -578,6 +578,7 @@
         tab: 'overview',         // 'overview' | 'feelsLike' | 'wind' | 'uv'
         expandedDayIndex: null,
         isLoading: false,
+        liveError: null,
         location: saved ? saved.location : { ...DEFAULT_LOCATION },
         data: createGroundedSnapshot(
           saved && saved.source === 'msn' ? 'msn' : 'weather.com',
@@ -889,6 +890,7 @@
         if (cached && Date.now() - cached.ts < API_CONFIG.cacheTtlMs) {
           state.data = cached.data;
           state.isLoading = false;
+          state.liveError = null;
           renderAll();
           return;
         }
@@ -898,6 +900,7 @@
         const requestId = ++latestRequestId;
 
         state.isLoading = true;
+        state.liveError = null;
         renderHeader();
 
         try {
@@ -909,12 +912,15 @@
           responseCache.set(cacheKey, { ts: Date.now(), data: normalized });
           state.data = normalized;
           state.isLoading = false;
+          state.liveError = null;
           state.expandedDayIndex = null;
           renderAll();
         } catch (err) {
           if (requestId !== latestRequestId || (err && err.name === 'AbortError')) return;
+          console.warn('[Skyline Weather] Live fetch failed for', state.source, err);
           state.data = createGroundedSnapshot(state.source, state.location);
           state.isLoading = false;
+          state.liveError = (err && err.message) ? err.message : 'Offline';
           state.expandedDayIndex = null;
           renderAll();
         }
@@ -1134,7 +1140,9 @@
         document.getElementById('forecast-heading').textContent = isHourly
           ? `${state.data.shortName} Hourly Forecast`
           : `${state.data.shortName} Daily Forecast`;
-        document.getElementById('forecast-meta').textContent = `${state.data.fullName} · ${state.data.asOfText}`;
+        document.getElementById('forecast-meta').textContent = state.liveError
+          ? `${state.data.fullName} · ${state.data.asOfText} · Offline fallback (${state.liveError})`
+          : `${state.data.fullName} · ${state.data.asOfText}`;
 
         const pillBar = document.getElementById('pill-bar');
         const dayHeading = document.getElementById('day-heading');
