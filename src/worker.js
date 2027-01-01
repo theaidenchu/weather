@@ -1,4 +1,5 @@
 const WEATHER_COM_KEYS = [
+  'e1aa57273efe4f23aa57273efe0f23ae',
   '6532d6454b8aa370768e63d6ba5a832e',
   'e1f10a1e78da46f5b10a1e78da96f525'
 ];
