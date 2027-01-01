@@ -1597,13 +1597,13 @@
 
         if (state.tab === 'overview') {
           header.innerHTML = `
-            <div class="grid grid-cols-[64px_1fr_68px_64px_84px] sm:grid-cols-[80px_1fr_100px_96px_96px_104px] items-center gap-2 sm:gap-3">
+            <div class="grid grid-cols-[64px_1fr_68px_68px_68px] sm:grid-cols-[80px_1fr_96px_96px_96px_96px] items-center gap-2 sm:gap-3">
               <span>Time</span>
               <span>Sky Condition</span>
               <span class="text-center">Temperature</span>
               <span class="hidden sm:block text-center">Precip</span>
               <span class="text-center">Humidity</span>
-              <span class="text-right">Wind</span>
+              <span class="text-center">Wind</span>
             </div>
           `;
         } else if (state.tab === 'feelsLike') {
@@ -1674,7 +1674,7 @@
                     class="w-full text-left grid grid-cols-[64px_1fr_42px_110px_42px_84px_20px] sm:grid-cols-[80px_minmax(220px,1.15fr)_48px_minmax(185px,1.35fr)_52px_100px_24px] items-center gap-2 sm:gap-3 py-4 text-[15px] hover:bg-slate-900/[0.025] transition-colors rounded-lg"
                     aria-expanded="${expanded}"
                   >
-                    <span class="ink-primary ${item.label === 'Today' ? 'font-extrabold text-[15.5px]' : 'font-semibold'} whitespace-nowrap">${escapeHtml(item.label)}</span>
+                    <span class="ink-primary font-extrabold text-[15.5px] whitespace-nowrap">${escapeHtml(item.label)}</span>
                     ${skyConditionCell(item)}
                     <span class="ink-muted font-medium text-right">${Math.round(item.lowF)}°</span>
                     <div class="h-[6px] rounded-full bg-slate-900/[0.08] relative overflow-hidden">
@@ -1739,7 +1739,7 @@
               const textColor = item.kind === 'sunrise' ? '#c2410c' : '#9f1239';
               return (
                 dayDividerHtml +
-                `<div class="grid grid-cols-[64px_1fr] sm:grid-cols-[80px_1fr] items-center gap-2 py-3.5 text-[14px]">
+                `<div class="grid grid-cols-[64px_1fr] sm:grid-cols-[80px_1fr] items-center gap-2 py-2 text-[14px]">
                   <span class="ink-muted font-medium">${escapeHtml(item.label)}</span>
                   <div class="flex items-center gap-3">
                     ${sunEventSvg(item.kind)}
@@ -1749,22 +1749,21 @@
               );
             }
 
-            const isNowRow = item.label === 'Now';
-            const timeCell = `<span class="ink-primary ${isNowRow ? 'font-extrabold text-[15.5px]' : 'font-semibold text-[15px]'}">${escapeHtml(item.label)}</span>`;
+            const timeCell = `<span class="ink-primary font-extrabold text-[15.5px]">${escapeHtml(item.label)}</span>`;
 
             if (state.tab === 'overview') {
               const deg = Math.round(item.windDeg || 0);
               return (
                 dayDividerHtml +
-                `<div class="grid grid-cols-[64px_1fr_68px_64px_84px] sm:grid-cols-[80px_1fr_100px_96px_96px_104px] items-center gap-2 sm:gap-3 py-4 text-[15px]">
+                `<div class="grid grid-cols-[64px_1fr_68px_68px_68px] sm:grid-cols-[80px_1fr_96px_96px_96px_96px] items-center gap-2 sm:gap-3 py-2.5 text-[15px]">
                   ${timeCell}
                   ${skyConditionCell(item)}
-                  <div class="ink-primary ${isNowRow ? 'font-extrabold text-[16px]' : 'font-extrabold text-[15.5px]'} text-center">${Math.round(item.tempF)}°</div>
+                  <div class="ink-primary font-extrabold text-[15.5px] text-center">${Math.round(item.tempF)}°</div>
                   <div class="hidden sm:block ink-secondary text-center">${fmtPrecipIn(item.precipIn)}</div>
                   <div class="ink-secondary text-center">${Math.round(item.humidity)}%</div>
-                  <div class="text-right leading-tight">
+                  <div class="text-center leading-tight">
                     <div class="ink-primary font-medium">${Math.round(item.windMph)} mph</div>
-                    <div class="ink-muted text-[13px] inline-flex items-center justify-end gap-1 mt-0.5">
+                    <div class="ink-muted text-[13px] inline-flex items-center justify-center gap-1 mt-0.5">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(${deg + 180}deg);" aria-hidden="true">
                         <path d="M12 5v14M5 12l7 7 7-7"/>
                       </svg>
@@ -1803,7 +1802,7 @@
 
               return (
                 dayDividerHtml +
-                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-4 text-[15px]">
+                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-2.5 text-[15px]">
                   ${timeCell}
                   ${skyConditionCell(item)}
                   <div class="relative h-9 min-w-0">
@@ -1826,7 +1825,7 @@
                   : `<span class="text-xs ink-muted opacity-65 whitespace-nowrap ml-1">${escapeHtml(item.windDir)}</span>`;
               return (
                 dayDividerHtml +
-                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-4 text-[15px]">
+                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-2.5 text-[15px]">
                   ${timeCell}
                   ${skyConditionCell(item)}
                   <div class="flex items-center gap-1.5 min-w-0">
@@ -1848,7 +1847,7 @@
             const uvTrackPct = uv === 0 ? 0 : Math.min(64, 8 + uv * 6);
             return (
               dayDividerHtml +
-              `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-4 text-[15px]">
+              `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-2.5 text-[15px]">
                 ${timeCell}
                 ${skyConditionCell(item)}
                 <div class="flex items-center gap-1.5 min-w-0">
