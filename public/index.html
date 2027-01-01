@@ -508,8 +508,8 @@
       const API_CONFIG = {
         weatherComApiKey: 'e1aa57273efe4f23aa57273efe0f23ae',
         msnApiKey: '0QfOX3Vn51YCzitbLaRkTTBadtWpgTN8NZLW0C1SEM',
-        weatherComCacheTtlMs: 2 * 60 * 1000,
-        msnCacheTtlMs: 5 * 60 * 1000
+        weatherComCacheTtlMs: 30 * 1000,
+        msnCacheTtlMs: 60 * 1000
       };
 
       const DEFAULT_LOCATION = {
@@ -764,12 +764,8 @@
         if (hasCurrentObs) {
           const obsTimeIso = obs.validTimeLocal || null;
           const obsHourMs = parseIsoMs(obsTimeIso);
-          const obsPrecip =
-            numOrNull(obs.precipChance) ??
-            (numOrNull(obs.precip1Hour) > 0
-              ? 100
-              : (hr && Array.isArray(hr.precipChance) ? numOrNull(hr.precipChance[0]) : null)) ??
-            0;
+          // Match weather.com: /observations/current omits precipChance; don't fabricate 100% from past-hour rain or steal next hour's %
+          const obsPrecip = numOrNull(obs.precipChance) ?? 0;
           hourlyRaw.push({
             kind: 'hour',
             epochMs: obsHourMs,
@@ -1439,19 +1435,24 @@
       };
 
 
-      function resolveTwcIconCode(condition, isDaytime, precipChance, iconCode) {
+      function resolveTwcIconCode(condition, isDaytime, precipChance, iconCode, isCurrentObs) {
         const precip = numOrNull(precipChance) ?? 0;
+        const hasExplicitCode = iconCode !== null && iconCode !== undefined && Number.isFinite(Number(iconCode));
+        if (isCurrentObs && hasExplicitCode) {
+          const c = Math.round(Number(iconCode));
+          if (c >= 0 && c <= 47) return c;
+        }
         const resolvedKey = resolveIconKey(condition, isDaytime, precipChance, iconCode);
         if (precip >= 36 && resolvedKey === 'showers') return 11;
-        if (iconCode !== null && iconCode !== undefined && Number.isFinite(Number(iconCode))) {
+        if (hasExplicitCode) {
           const c = Math.round(Number(iconCode));
           if (c >= 0 && c <= 47) return c;
         }
         return ICON_KEY_TO_TWC_CODE[resolvedKey] ?? 26;
       }
 
-      function weatherIconSvg(condition, isDaytime, precipChance, iconCode) {
-        const code = resolveTwcIconCode(condition, isDaytime, precipChance, iconCode);
+      function weatherIconSvg(condition, isDaytime, precipChance, iconCode, isCurrentObs) {
+        const code = resolveTwcIconCode(condition, isDaytime, precipChance, iconCode, isCurrentObs);
         const padded = String(code).padStart(2, '0');
         return `<img src="https://s.w-x.co/wx-next-dev/${padded}.png" alt="" width="28" height="28" class="w-7 h-7 object-contain shrink-0 block" loading="lazy" />`;
       }
@@ -1609,7 +1610,7 @@
         const precipClass = precip >= 36 ? 'text-[#0284c7] font-semibold' : 'ink-muted';
         return `
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="shrink-0">${weatherIconSvg(item.condition, item.isDaytime, precip, item.iconCode)}</span>
+            <span class="shrink-0">${weatherIconSvg(item.condition, item.isDaytime, precip, item.iconCode, item.label === 'Now')}</span>
             <span class="text-[13px] w-9 shrink-0 ${precipClass}">${precip > 0 ? `${precip}%` : ''}</span>
             <span class="ink-primary truncate text-[16px] font-medium">${escapeHtml(item.condition)}</span>
           </div>
