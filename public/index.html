@@ -2462,10 +2462,11 @@
         syncNavPill(true);
       }
 
+      const PAGE_LOAD_CLOCK_LABEL = formatLiveClockLabel();
       function renderForecastMeta() {
         const metaEl = document.getElementById('forecast-meta');
         if (!metaEl) return;
-        const clockLabel = state.data.asOfText || formatLiveClockLabel();
+        const clockLabel = PAGE_LOAD_CLOCK_LABEL;
         if (state.liveError) {
           const errColor = document.body.getAttribute('data-sky-tone') === 'dark' ? '#f87171' : '#dc2626';
           const nextHtml = `${escapeHtml(state.data.fullName)} · ${escapeHtml(clockLabel)} · <span style="color:${errColor};font-weight:600;">Offline fallback (${escapeHtml(state.liveError)})</span>`;
@@ -2528,12 +2529,12 @@
 
         const fmtUg = (v) => Number.isFinite(v) ? `${v < 10 ? v.toFixed(1) : Math.round(v)} µg/m³` : '—';
         const pollutants = [
-          { name: 'PM2.5', val: fmtUg(d.pm25) },
-          { name: 'PM10', val: fmtUg(d.pm10) },
-          { name: 'Ozone (O₃)', val: fmtUg(d.ozone) },
-          { name: 'NO₂', val: fmtUg(d.no2) },
-          { name: 'SO₂', val: fmtUg(d.so2) },
-          { name: 'CO', val: fmtUg(d.co) }
+          { name: 'PM2.5', full: 'Fine Particulate Matter', val: fmtUg(d.pm25), desc: 'Tiny particles (≤ 2.5 µm) from wildfire smoke, exhaust, and haze that can travel deep into the lungs.' },
+          { name: 'PM10', full: 'Coarse Particulate Matter', val: fmtUg(d.pm10), desc: 'Larger inhalable particles (≤ 10 µm) like dust, pollen, and road debris that can irritate the eyes, nose, and throat.' },
+          { name: 'Ozone (O₃)', full: 'Ground-Level Ozone', val: fmtUg(d.ozone), desc: 'Forms when sunlight reacts with vehicle and industrial emissions; peaks on warm afternoons and can irritate airways.' },
+          { name: 'NO₂', full: 'Nitrogen Dioxide', val: fmtUg(d.no2), desc: 'Combustion gas mainly from cars, trucks, and power plants that can inflame airways and worsen asthma.' },
+          { name: 'SO₂', full: 'Sulfur Dioxide', val: fmtUg(d.so2), desc: 'Gas released from burning fossil fuels and industrial sources; elevated levels can cause breathing irritation.' },
+          { name: 'CO', full: 'Carbon Monoxide', val: fmtUg(d.co), desc: 'Colorless, odorless gas from vehicle exhaust and fires that reduces oxygen delivery in the bloodstream.' }
         ];
 
         const hourlyHtml = d.hourly && d.hourly.length
@@ -2576,11 +2577,17 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-5">
               ${pollutants.map((p) => `
-                <div class="aqi-card-soft rounded-xl px-4 py-3">
-                  <div class="text-[12px] ink-muted font-medium">${p.name}</div>
-                  <div class="text-[16px] ink-primary font-bold mt-0.5">${p.val}</div>
+                <div class="aqi-card-soft rounded-xl px-4 py-3.5">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <div>
+                      <div class="text-[13px] ink-primary font-bold">${p.name}</div>
+                      <div class="text-[11px] ink-muted">${p.full}</div>
+                    </div>
+                    <div class="text-[15.5px] ink-primary font-bold shrink-0">${p.val}</div>
+                  </div>
+                  <p class="text-[12px] ink-secondary leading-relaxed mt-2 mb-0">${p.desc}</p>
                 </div>
               `).join('')}
             </div>
@@ -3363,7 +3370,6 @@
         }
       }
       bindEvents();
-      setInterval(renderForecastMeta, 15000);
       renderAll();
       loadWeatherForActiveSource();
       loadAlertsForLocation();
