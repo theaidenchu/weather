@@ -62,127 +62,170 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
     }
 
-    /* Sky condition palettes — airy near-white canvas with a clear, quick-glance atmospheric tint */
-    body[data-sky="clear-day"] #sky-backdrop {
+    /* Sky condition palettes — distinct atmospheric backdrops for all 17 day/night weather scenarios */    body[data-sky="clear-day"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 72% 48% at 84% 6%, rgba(116, 194, 255, 0.24) 0%, transparent 62%),
-        radial-gradient(ellipse 85% 46% at 18% 100%, rgba(164, 212, 252, 0.18) 0%, transparent 68%),
-        radial-gradient(ellipse 65% 40% at 88% 96%, rgba(254, 232, 195, 0.18) 0%, transparent 65%),
-        linear-gradient(180deg, #eef6fe 0%, #fafdff 54%, #f5fafe 100%);
+        radial-gradient(ellipse 76% 52% at 86% 4%, rgba(56, 165, 255, 0.34) 0%, transparent 62%),
+        radial-gradient(ellipse 72% 46% at 14% 12%, rgba(125, 200, 255, 0.24) 0%, transparent 62%),
+        radial-gradient(ellipse 68% 42% at 88% 96%, rgba(254, 215, 145, 0.28) 0%, transparent 65%),
+        linear-gradient(180deg, #dceeff 0%, #f1f8ff 52%, #eaf5ff 100%);
     }
     body[data-sky="clear-dawn"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 76% 48% at 82% 8%, rgba(250, 182, 206, 0.26) 0%, transparent 62%),
-        radial-gradient(ellipse 70% 45% at 16% 12%, rgba(168, 208, 250, 0.20) 0%, transparent 62%),
-        radial-gradient(ellipse 90% 44% at 50% 100%, rgba(252, 210, 196, 0.20) 0%, transparent 70%),
-        linear-gradient(180deg, #fcf2f6 0%, #fdfbfc 52%, #fcf6f4 100%);
+        radial-gradient(ellipse 80% 52% at 84% 6%, rgba(248, 148, 186, 0.36) 0%, transparent 62%),
+        radial-gradient(ellipse 74% 48% at 14% 10%, rgba(140, 192, 252, 0.28) 0%, transparent 62%),
+        radial-gradient(ellipse 92% 46% at 50% 100%, rgba(253, 188, 164, 0.32) 0%, transparent 70%),
+        linear-gradient(180deg, #f9e3ed 0%, #fbf1f6 50%, #faeae5 100%);
     }
     body[data-sky="clear-sunset"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 76% 48% at 82% 10%, rgba(253, 186, 162, 0.28) 0%, transparent 62%),
-        radial-gradient(ellipse 68% 44% at 18% 8%, rgba(214, 180, 228, 0.18) 0%, transparent 60%),
-        radial-gradient(ellipse 90% 46% at 62% 100%, rgba(247, 198, 174, 0.20) 0%, transparent 70%),
-        linear-gradient(180deg, #fcf3f0 0%, #fdfafc 52%, #fcf5f2 100%);
+        radial-gradient(ellipse 82% 52% at 84% 8%, rgba(251, 146, 108, 0.40) 0%, transparent 62%),
+        radial-gradient(ellipse 72% 46% at 16% 8%, rgba(192, 146, 224, 0.28) 0%, transparent 60%),
+        radial-gradient(ellipse 92% 48% at 60% 100%, rgba(250, 178, 134, 0.32) 0%, transparent 70%),
+        linear-gradient(180deg, #fae4dc 0%, #faf0f5 50%, #f9e8df 100%);
     }
     body[data-sky="clear-night"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 70% 46% at 84% 8%, rgba(99, 134, 202, 0.30) 0%, transparent 62%),
-        radial-gradient(ellipse 85% 44% at 24% 100%, rgba(71, 102, 158, 0.28) 0%, transparent 68%),
-        linear-gradient(180deg, #141d2e 0%, #1c2940 54%, #233450 100%);
+        radial-gradient(ellipse 70% 46% at 84% 8%, rgba(99, 134, 202, 0.34) 0%, transparent 62%),
+        radial-gradient(ellipse 85% 44% at 24% 100%, rgba(71, 102, 158, 0.30) 0%, transparent 68%),
+        linear-gradient(180deg, #0f172a 0%, #17233a 54%, #1e2e4a 100%);
+    }
+    body[data-sky="cloudy-night"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 84% 48% at 30% 6%, rgba(100, 116, 139, 0.34) 0%, transparent 64%),
+        radial-gradient(ellipse 88% 48% at 76% 100%, rgba(71, 85, 105, 0.32) 0%, transparent 68%),
+        linear-gradient(180deg, #1b2230 0%, #242d3d 54%, #2a3445 100%);
+    }
+    body[data-sky="rain-night"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 86% 48% at 50% 0%, rgba(56, 97, 140, 0.42) 0%, transparent 64%),
+        radial-gradient(ellipse 90% 48% at 22% 100%, rgba(44, 78, 116, 0.34) 0%, transparent 68%),
+        linear-gradient(180deg, #121d2d 0%, #1a293e 54%, #162437 100%);
+    }
+    body[data-sky="snow-night"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 82% 48% at 50% 0%, rgba(125, 168, 214, 0.34) 0%, transparent 64%),
+        radial-gradient(ellipse 88% 48% at 65% 100%, rgba(96, 138, 186, 0.28) 0%, transparent 68%),
+        linear-gradient(180deg, #18253a 0%, #22344f 54%, #293e5d 100%);
     }
     body[data-sky="partly-cloudy"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 70% 46% at 82% 6%, rgba(140, 196, 250, 0.21) 0%, transparent 60%),
-        radial-gradient(ellipse 80% 44% at 12% 36%, rgba(203, 213, 225, 0.20) 0%, transparent 64%),
-        radial-gradient(ellipse 92% 48% at 72% 100%, rgba(176, 198, 222, 0.18) 0%, transparent 68%),
-        linear-gradient(180deg, #f0f6fb 0%, #fafcfe 54%, #f4f8fb 100%);
+        radial-gradient(ellipse 74% 48% at 84% 6%, rgba(96, 178, 250, 0.30) 0%, transparent 60%),
+        radial-gradient(ellipse 82% 46% at 12% 34%, rgba(178, 194, 214, 0.30) 0%, transparent 64%),
+        radial-gradient(ellipse 92% 48% at 72% 100%, rgba(154, 182, 212, 0.24) 0%, transparent 68%),
+        linear-gradient(180deg, #e2eef9 0%, #f3f7fc 54%, #e9f1f8 100%);
     }
     body[data-sky="cloudy"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 85% 46% at 24% 4%, rgba(164, 180, 198, 0.20) 0%, transparent 64%),
-        radial-gradient(ellipse 75% 42% at 86% 24%, rgba(186, 198, 212, 0.18) 0%, transparent 62%),
-        radial-gradient(ellipse 95% 48% at 35% 100%, rgba(154, 172, 192, 0.18) 0%, transparent 70%),
-        radial-gradient(ellipse 70% 42% at 92% 94%, rgba(176, 190, 206, 0.15) 0%, transparent 66%),
-        linear-gradient(180deg, #f1f4f8 0%, #fafbfc 54%, #f3f6f9 100%);
-    }
-    body[data-sky="light-rain"] #sky-backdrop {
-      background:
-        radial-gradient(ellipse 85% 46% at 50% 0%, rgba(102, 145, 186, 0.20) 0%, transparent 64%),
-        radial-gradient(ellipse 90% 48% at 20% 100%, rgba(114, 152, 188, 0.18) 0%, transparent 68%),
-        radial-gradient(ellipse 75% 42% at 88% 96%, rgba(132, 166, 196, 0.16) 0%, transparent 66%),
-        linear-gradient(180deg, #ecf2f7 0%, #f8fbfd 54%, #eff5f9 100%);
-    }
-    body[data-sky="rain"] #sky-backdrop {
-      background:
-        radial-gradient(ellipse 88% 48% at 48% 0%, rgba(74, 118, 162, 0.23) 0%, transparent 64%),
-        radial-gradient(ellipse 92% 50% at 22% 100%, rgba(84, 126, 168, 0.21) 0%, transparent 70%),
-        radial-gradient(ellipse 72% 42% at 88% 92%, rgba(108, 146, 182, 0.17) 0%, transparent 66%),
-        linear-gradient(180deg, #e5eef5 0%, #f5f8fb 54%, #e9f1f7 100%);
-    }
-    body[data-sky="heavy-rain"] #sky-backdrop {
-      background:
-        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(52, 88, 128, 0.28) 0%, transparent 66%),
-        radial-gradient(ellipse 95% 52% at 30% 100%, rgba(62, 98, 136, 0.24) 0%, transparent 70%),
-        linear-gradient(180deg, #dce6f0 0%, #eef3f8 54%, #e2ebf3 100%);
-    }
-    body[data-sky="storm"] #sky-backdrop {
-      background:
-        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(68, 86, 128, 0.46) 0%, transparent 64%),
-        radial-gradient(ellipse 90% 46% at 75% 100%, rgba(84, 102, 144, 0.34) 0%, transparent 68%),
-        linear-gradient(180deg, #1d2738 0%, #29364c 52%, #233045 100%);
-    }
-    body[data-sky="snow"] #sky-backdrop {
-      background:
-        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(180, 218, 246, 0.24) 0%, transparent 64%),
-        radial-gradient(ellipse 92% 48% at 40% 100%, rgba(196, 224, 248, 0.22) 0%, transparent 70%),
-        linear-gradient(180deg, #f1f7fc 0%, #fbfdff 54%, #f4f9fd 100%);
+        radial-gradient(ellipse 85% 48% at 24% 4%, rgba(136, 154, 176, 0.32) 0%, transparent 64%),
+        radial-gradient(ellipse 78% 44% at 86% 24%, rgba(156, 170, 188, 0.28) 0%, transparent 62%),
+        radial-gradient(ellipse 95% 48% at 35% 100%, rgba(128, 148, 172, 0.26) 0%, transparent 70%),
+        linear-gradient(180deg, #e1e7ef 0%, #eef2f6 54%, #e4eaf1 100%);
     }
     body[data-sky="fog"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 95% 42% at 50% 25%, rgba(203, 213, 225, 0.22) 0%, transparent 66%),
-        radial-gradient(ellipse 95% 48% at 50% 100%, rgba(186, 198, 210, 0.20) 0%, transparent 70%),
-        linear-gradient(180deg, #f2f4f6 0%, #fbfcfc 54%, #f3f5f7 100%);
+        radial-gradient(ellipse 95% 44% at 50% 24%, rgba(176, 188, 202, 0.34) 0%, transparent 66%),
+        radial-gradient(ellipse 95% 50% at 50% 100%, rgba(162, 176, 190, 0.30) 0%, transparent 70%),
+        linear-gradient(180deg, #e5e9ee 0%, #f1f4f6 54%, #e7ebef 100%);
+    }
+    body[data-sky="smoke"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 88% 48% at 50% 8%, rgba(196, 158, 114, 0.34) 0%, transparent 64%),
+        radial-gradient(ellipse 92% 48% at 24% 100%, rgba(176, 146, 116, 0.26) 0%, transparent 68%),
+        linear-gradient(180deg, #efe7dc 0%, #f7f3ec 54%, #efe8df 100%);
+    }
+    body[data-sky="windy"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 84% 46% at 82% 8%, rgba(96, 184, 214, 0.30) 0%, transparent 62%),
+        radial-gradient(ellipse 88% 48% at 16% 96%, rgba(128, 174, 204, 0.26) 0%, transparent 68%),
+        linear-gradient(180deg, #e0eff6 0%, #f2f8fb 54%, #e6f2f7 100%);
+    }
+    body[data-sky="light-rain"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(84, 132, 178, 0.30) 0%, transparent 64%),
+        radial-gradient(ellipse 90% 48% at 20% 100%, rgba(96, 140, 182, 0.26) 0%, transparent 68%),
+        linear-gradient(180deg, #dce8f2 0%, #eef4f9 54%, #e2edf5 100%);
+    }
+    body[data-sky="rain"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 88% 48% at 48% 0%, rgba(62, 110, 158, 0.34) 0%, transparent 64%),
+        radial-gradient(ellipse 92% 50% at 22% 100%, rgba(74, 120, 166, 0.30) 0%, transparent 70%),
+        linear-gradient(180deg, #d3e2ef 0%, #e9f1f7 54%, #dae7f2 100%);
+    }
+    body[data-sky="heavy-rain"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(44, 80, 122, 0.40) 0%, transparent 66%),
+        radial-gradient(ellipse 95% 52% at 30% 100%, rgba(54, 90, 130, 0.34) 0%, transparent 70%),
+        linear-gradient(180deg, #c8d8e8 0%, #e2ebf4 54%, #d1dfec 100%);
+    }
+    body[data-sky="storm"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(68, 86, 128, 0.48) 0%, transparent 64%),
+        radial-gradient(ellipse 90% 46% at 75% 100%, rgba(84, 102, 144, 0.36) 0%, transparent 68%),
+        linear-gradient(180deg, #1a2334 0%, #263349 52%, #202d42 100%);
+    }
+    body[data-sky="snow"] #sky-backdrop {
+      background:
+        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(148, 200, 240, 0.34) 0%, transparent 64%),
+        radial-gradient(ellipse 92% 48% at 40% 100%, rgba(170, 212, 246, 0.30) 0%, transparent 70%),
+        linear-gradient(180deg, #e4f1fb 0%, #f5fafe 54%, #e9f4fc 100%);
     }
 
-    /* Refined condition textures — airy, subtle atmospheric mist & fine angled rain sheen */
+    /* Condition textures — stars, cloud mist, wind streaks, rain sheen & falling snow */
+    body[data-sky="clear-night"] #condition-layer {
+      opacity: 0.42;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%23e2e8f0'%3E%3Ccircle cx='28' cy='34' r='1.1' opacity='0.55'/%3E%3Ccircle cx='96' cy='22' r='0.9' opacity='0.40'/%3E%3Ccircle cx='178' cy='54' r='1.3' opacity='0.60'/%3E%3Ccircle cx='62' cy='108' r='0.8' opacity='0.35'/%3E%3Ccircle cx='144' cy='128' r='1.1' opacity='0.50'/%3E%3Ccircle cx='202' cy='176' r='0.9' opacity='0.45'/%3E%3Ccircle cx='38' cy='186' r='1.2' opacity='0.50'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 220px 220px;
+    }
     body[data-sky="cloudy"] #condition-layer,
     body[data-sky="partly-cloudy"] #condition-layer,
-    body[data-sky="fog"] #condition-layer {
-      opacity: 0.09;
+    body[data-sky="fog"] #condition-layer,
+    body[data-sky="smoke"] #condition-layer,
+    body[data-sky="cloudy-night"] #condition-layer {
+      opacity: 0.13;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.022' numOctaves='4' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.38  0 0 0 0 0.46  0 0 0 0 0.56  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
       background-size: 520px 520px;
     }
+    body[data-sky="windy"] #condition-layer {
+      opacity: 0.24;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Cg stroke='%23476b8f' stroke-width='1' stroke-linecap='round' opacity='0.36'%3E%3Cline x1='14' y1='26' x2='68' y2='20'/%3E%3Cline x1='92' y1='64' x2='158' y2='56'/%3E%3Cline x1='28' y1='96' x2='86' y2='90'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 180px 120px;
+    }
     body[data-sky="light-rain"] #condition-layer {
-      opacity: 0.22;
+      opacity: 0.24;
       background-image:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg stroke='%23476b8f' stroke-width='0.9' stroke-linecap='round' opacity='0.42'%3E%3Cline x1='22' y1='10' x2='15' y2='30'/%3E%3Cline x1='74' y1='26' x2='67' y2='46'/%3E%3Cline x1='104' y1='72' x2='97' y2='92'/%3E%3Cline x1='42' y1='76' x2='35' y2='96'/%3E%3C/g%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014 0.024' numOctaves='3' seed='3'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.32  0 0 0 0 0.45  0 0 0 0 0.58  0 0 0 0.24 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
       background-size: 120px 120px, 480px 480px;
     }
     body[data-sky="rain"] #condition-layer {
-      opacity: 0.32;
+      opacity: 0.34;
       background-image:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg stroke='%23365b80' stroke-width='1' stroke-linecap='round' opacity='0.48'%3E%3Cline x1='16' y1='6' x2='8' y2='28'/%3E%3Cline x1='52' y1='16' x2='44' y2='38'/%3E%3Cline x1='82' y1='42' x2='74' y2='64'/%3E%3Cline x1='30' y1='56' x2='22' y2='78'/%3E%3Cline x1='66' y1='66' x2='58' y2='88'/%3E%3C/g%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='r2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015 0.025' numOctaves='3' seed='5'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.26  0 0 0 0 0.40  0 0 0 0 0.56  0 0 0 0.28 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r2)'/%3E%3C/svg%3E");
       background-size: 96px 96px, 460px 460px;
     }
     body[data-sky="heavy-rain"] #condition-layer {
-      opacity: 0.42;
+      opacity: 0.44;
       background-image:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg stroke='%23284b6e' stroke-width='1.1' stroke-linecap='round' opacity='0.52'%3E%3Cline x1='14' y1='4' x2='5' y2='28'/%3E%3Cline x1='38' y1='10' x2='29' y2='34'/%3E%3Cline x1='64' y1='6' x2='55' y2='30'/%3E%3Cline x1='22' y1='40' x2='13' y2='64'/%3E%3Cline x1='48' y1='42' x2='39' y2='66'/%3E%3Cline x1='70' y1='38' x2='61' y2='62'/%3E%3C/g%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='r3'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.016 0.026' numOctaves='3' seed='9'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.22  0 0 0 0 0.35  0 0 0 0 0.50  0 0 0 0.30 -0.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r3)'/%3E%3C/svg%3E");
       background-size: 76px 76px, 440px 440px;
     }
+    body[data-sky="rain-night"] #condition-layer,
     body[data-sky="storm"] #condition-layer {
       opacity: 0.48;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg stroke='%23cbd5e1' stroke-width='1.05' stroke-linecap='round' opacity='0.32'%3E%3Cline x1='14' y1='4' x2='5' y2='28'/%3E%3Cline x1='40' y1='14' x2='31' y2='38'/%3E%3Cline x1='64' y1='8' x2='55' y2='32'/%3E%3Cline x1='24' y1='42' x2='15' y2='66'/%3E%3Cline x1='52' y1='44' x2='43' y2='68'/%3E%3C/g%3E%3C/svg%3E");
     }
     body[data-sky="snow"] #condition-layer {
-      opacity: 0.54;
+      opacity: 0.56;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='%238cb4d6' opacity='0.44'%3E%3Ccircle cx='20' cy='22' r='1.8'/%3E%3Ccircle cx='74' cy='16' r='1.3'/%3E%3Ccircle cx='48' cy='60' r='2'/%3E%3Ccircle cx='92' cy='78' r='1.5'/%3E%3Ccircle cx='18' cy='86' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
     }
+    body[data-sky="snow-night"] #condition-layer {
+      opacity: 0.52;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='%23e2e8f0' opacity='0.44'%3E%3Ccircle cx='20' cy='22' r='1.8'/%3E%3Ccircle cx='74' cy='16' r='1.3'/%3E%3Ccircle cx='48' cy='60' r='2'/%3E%3Ccircle cx='92' cy='78' r='1.5'/%3E%3Ccircle cx='18' cy='86' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+    }
 
-    /* Soft frosted fade/blur halo behind main forecast area during rain/storm/snow so background texture frames the edges without distracting behind text */
+    /* Soft frosted fade/blur halo behind main forecast area during rain/storm/snow/wind so background texture frames the edges without distracting behind text */
     main {
       position: relative;
       z-index: 1;
@@ -190,7 +233,8 @@
     body[data-sky="light-rain"] main::before,
     body[data-sky="rain"] main::before,
     body[data-sky="heavy-rain"] main::before,
-    body[data-sky="snow"] main::before {
+    body[data-sky="snow"] main::before,
+    body[data-sky="windy"] main::before {
       content: "";
       position: absolute;
       inset: -18px -40px -28px -32px;
@@ -205,14 +249,16 @@
       mask-image: linear-gradient(to right, transparent 0%, black 6%, black 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 3%, black 96%, transparent 100%);
       mask-composite: intersect;
     }
-    body[data-sky="storm"] main::before {
+    body[data-sky="storm"] main::before,
+    body[data-sky="rain-night"] main::before,
+    body[data-sky="snow-night"] main::before {
       content: "";
       position: absolute;
       inset: -18px -40px -28px -32px;
       z-index: -1;
       pointer-events: none;
       border-radius: 36px;
-      background: radial-gradient(ellipse 92% 96% at 50% 45%, rgba(29, 39, 56, 0.72) 0%, rgba(35, 48, 69, 0.48) 58%, rgba(35, 48, 69, 0) 100%);
+      background: radial-gradient(ellipse 92% 96% at 50% 45%, rgba(22, 32, 48, 0.72) 0%, rgba(28, 40, 58, 0.48) 58%, rgba(28, 40, 58, 0) 100%);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
       -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 3%, black 96%, transparent 100%);
@@ -1191,7 +1237,7 @@
           source: 'weather.com',
           isDaytime: obs && obs.dayOrNight ? obs.dayOrNight !== 'N' : isDayHour(localHour),
           localHour,
-          currentCondition: (obs && (obs.wxPhraseLong || obs.wxPhraseShort)) || (hourlyRaw[0] ? hourlyRaw[0].condition : 'Fair'),
+          currentCondition: (obs && (obs.wxPhraseLong || obs.wxPhraseShort)) || (hourlyRaw[0] ? hourlyRaw[0].condition : (dailyList[0] ? dailyList[0].condition : 'Fair')),
           hourly: hourlyList.length ? hourlyList : (sameContext ? state.data.hourly : []),
           daily: dailyList.length ? dailyList : (sameContext ? state.data.daily : [])
         };
@@ -1351,7 +1397,7 @@
       }
 
       async function loadWeatherForActiveSource() {
-        const viewKey = state.source === 'weather.com' ? state.pane : 'all';
+        const viewKey = state.source === 'weather.com' ? (state.pane === '10day' ? '10day' : 'hourly') : 'all';
         const cacheKey = `${state.source}:${viewKey}:${state.location.lat.toFixed(3)},${state.location.lon.toFixed(3)}`;
         const cached = responseCache.get(cacheKey);
         const ttlMs = state.source === 'weather.com' ? API_CONFIG.weatherComCacheTtlMs : API_CONFIG.msnCacheTtlMs;
@@ -1984,16 +2030,22 @@
         const cond = String(state.data.currentCondition || '').toLowerCase();
         const isDay = state.data.isDaytime !== false;
         const hr = state.data.localHour ?? 12;
+        const isNight = !isDay || hr < 5 || hr >= 20;
 
-        if (cond.includes('thunder') || cond.includes('storm') || cond.includes('lightning')) return 'storm';
-        if (cond.includes('heavy rain') || cond.includes('downpour')) return 'heavy-rain';
-        if (cond.includes('light rain') || cond.includes('drizzle') || cond.includes('sprinkle')) return 'light-rain';
-        if (cond.includes('rain') || cond.includes('shower')) return 'rain';
-        if (cond.includes('snow') || cond.includes('sleet') || cond.includes('flurr')) return 'snow';
-        if (cond.includes('fog') || cond.includes('mist') || cond.includes('haze')) return 'fog';
-        if (!isDay || hr < 5 || hr >= 20) return 'clear-night';
+        if (/(thunder|storm|lightning|tornado|hurricane|squall)/.test(cond)) return 'storm';
+        if (/(snow|sleet|flurr|ice|freezing|wintry|hail|blizzard)/.test(cond)) return isNight ? 'snow-night' : 'snow';
+        if (/(heavy rain|downpour)/.test(cond)) return isNight ? 'rain-night' : 'heavy-rain';
+        if (/(light rain|drizzle|sprinkle)/.test(cond)) return isNight ? 'rain-night' : 'light-rain';
+        if (/(rain|shower)/.test(cond)) return isNight ? 'rain-night' : 'rain';
+        if (isNight) {
+          if (/(cloud|overcast|fog|mist|haze|smoke|dust)/.test(cond)) return 'cloudy-night';
+          return 'clear-night';
+        }
+        if (/(smoke|dust|sand|ash)/.test(cond)) return 'smoke';
+        if (/(fog|mist|haze)/.test(cond)) return 'fog';
         if (cond.includes('overcast') || cond.includes('mostly cloudy') || cond === 'cloudy') return 'cloudy';
         if (cond.includes('partly') || cond.includes('cloud')) return 'partly-cloudy';
+        if (/(wind|breez|gale|bluster)/.test(cond)) return 'windy';
         if (hr >= 5 && hr <= 7) return 'clear-dawn';
         if (hr >= 17 && hr <= 19) return 'clear-sunset';
         return 'clear-day';
@@ -2420,7 +2472,7 @@
       function applySkyTheme() {
         const theme = resolveSkyTheme();
         document.body.setAttribute('data-sky', theme);
-        const isDark = theme === 'clear-night' || theme === 'storm';
+        const isDark = theme === 'clear-night' || theme === 'cloudy-night' || theme === 'rain-night' || theme === 'snow-night' || theme === 'storm';
         document.body.setAttribute('data-sky-tone', isDark ? 'dark' : 'light');
       }
 
@@ -2528,13 +2580,61 @@
         const dashOffset = (circ * (1 - frac)).toFixed(2);
 
         const fmtUg = (v) => Number.isFinite(v) ? `${v < 10 ? v.toFixed(1) : Math.round(v)} µg/m³` : '—';
+        const ratePollutant = (v, bands, safeText) => {
+          if (!Number.isFinite(v)) {
+            return { label: 'N/A', color: '#94a3b8', pct: 0, safeText };
+          }
+          const [g, m, s, u] = bands;
+          const pct = Math.max(4, Math.min(100, Math.round((v / u) * 100)));
+          if (v <= g) return { label: 'Good', color: '#22c55e', pct, safeText };
+          if (v <= m) return { label: 'Moderate', color: '#eab308', pct, safeText };
+          if (v <= s) return { label: 'Sensitive', color: '#f97316', pct, safeText };
+          if (v <= u) return { label: 'Unhealthy', color: '#ef4444', pct, safeText };
+          return { label: 'Very High', color: '#a855f7', pct: 100, safeText };
+        };
         const pollutants = [
-          { name: 'PM2.5', full: 'Fine Particulate Matter', val: fmtUg(d.pm25), desc: 'Tiny particles (≤ 2.5 µm) from wildfire smoke, exhaust, and haze that can travel deep into the lungs.' },
-          { name: 'PM10', full: 'Coarse Particulate Matter', val: fmtUg(d.pm10), desc: 'Larger inhalable particles (≤ 10 µm) like dust, pollen, and road debris that can irritate the eyes, nose, and throat.' },
-          { name: 'Ozone (O₃)', full: 'Ground-Level Ozone', val: fmtUg(d.ozone), desc: 'Forms when sunlight reacts with vehicle and industrial emissions; peaks on warm afternoons and can irritate airways.' },
-          { name: 'NO₂', full: 'Nitrogen Dioxide', val: fmtUg(d.no2), desc: 'Combustion gas mainly from cars, trucks, and power plants that can inflame airways and worsen asthma.' },
-          { name: 'SO₂', full: 'Sulfur Dioxide', val: fmtUg(d.so2), desc: 'Gas released from burning fossil fuels and industrial sources; elevated levels can cause breathing irritation.' },
-          { name: 'CO', full: 'Carbon Monoxide', val: fmtUg(d.co), desc: 'Colorless, odorless gas from vehicle exhaust and fires that reduces oxygen delivery in the bloodstream.' }
+          {
+            name: 'PM2.5',
+            full: 'Fine Particulate Matter',
+            val: fmtUg(d.pm25),
+            rating: ratePollutant(d.pm25, [9, 35.4, 55.4, 125.4], 'Good under 9 µg/m³'),
+            desc: 'Tiny particles (≤ 2.5 µm) from wildfire smoke, exhaust, and haze that can travel deep into the lungs.'
+          },
+          {
+            name: 'PM10',
+            full: 'Coarse Particulate Matter',
+            val: fmtUg(d.pm10),
+            rating: ratePollutant(d.pm10, [54, 154, 254, 354], 'Good under 54 µg/m³'),
+            desc: 'Larger inhalable particles (≤ 10 µm) like dust, pollen, and road debris that can irritate the eyes, nose, and throat.'
+          },
+          {
+            name: 'Ozone (O₃)',
+            full: 'Ground-Level Ozone',
+            val: fmtUg(d.ozone),
+            rating: ratePollutant(d.ozone, [100, 140, 170, 210], 'Good under 100 µg/m³'),
+            desc: 'Forms when sunlight reacts with vehicle and industrial emissions; peaks on warm afternoons and can irritate airways.'
+          },
+          {
+            name: 'NO₂',
+            full: 'Nitrogen Dioxide',
+            val: fmtUg(d.no2),
+            rating: ratePollutant(d.no2, [40, 100, 200, 400], 'Good under 40 µg/m³'),
+            desc: 'Combustion gas mainly from cars, trucks, and power plants that can inflame airways and worsen asthma.'
+          },
+          {
+            name: 'SO₂',
+            full: 'Sulfur Dioxide',
+            val: fmtUg(d.so2),
+            rating: ratePollutant(d.so2, [40, 100, 200, 350], 'Good under 40 µg/m³'),
+            desc: 'Gas released from burning fossil fuels and industrial sources; elevated levels can cause breathing irritation.'
+          },
+          {
+            name: 'CO',
+            full: 'Carbon Monoxide',
+            val: fmtUg(d.co),
+            rating: ratePollutant(d.co, [4400, 9400, 12400, 15400], 'Good under 4,400 µg/m³'),
+            desc: 'Colorless, odorless gas from vehicle exhaust and fires that reduces oxygen delivery in the bloodstream.'
+          }
         ];
 
         const hourlyHtml = d.hourly && d.hourly.length
@@ -2577,19 +2677,32 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-5">
-              ${pollutants.map((p) => `
-                <div class="aqi-card-soft rounded-xl px-4 py-3.5">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <div>
-                      <div class="text-[13px] ink-primary font-bold">${p.name}</div>
-                      <div class="text-[11px] ink-muted">${p.full}</div>
+            <div class="mt-5">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <h2 class="font-display ink-primary text-[16px] font-bold m-0">Pollutant Breakdown</h2>
+                <span class="text-[11.5px] ink-muted">Measured in micrograms per cubic meter (µg/m³) · lower is cleaner</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${pollutants.map((p) => `
+                  <div class="aqi-card-soft rounded-xl px-4 py-3.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="text-[13px] ink-primary font-bold">${p.name}</div>
+                        <div class="text-[11px] ink-muted">${p.full}</div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full text-white" style="background-color:${p.rating.color};">${p.rating.label}</span>
+                        <div class="text-[13px] ink-primary font-semibold mt-1">${p.val}</div>
+                      </div>
                     </div>
-                    <div class="text-[15.5px] ink-primary font-bold shrink-0">${p.val}</div>
+                    <div class="h-[5px] rounded-full temp-bar-track overflow-hidden mt-2.5">
+                      <div class="h-full rounded-full" style="width:${p.rating.pct}%;background-color:${p.rating.color};"></div>
+                    </div>
+                    <div class="text-[11px] ink-muted mt-1.5">${p.rating.safeText}</div>
+                    <p class="text-[12px] ink-secondary leading-relaxed mt-1.5 mb-0">${p.desc}</p>
                   </div>
-                  <p class="text-[12px] ink-secondary leading-relaxed mt-2 mb-0">${p.desc}</p>
-                </div>
-              `).join('')}
+                `).join('')}
+              </div>
             </div>
             ${hourlyHtml}
           </div>
