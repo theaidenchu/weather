@@ -84,13 +84,6 @@
         radial-gradient(ellipse 90% 46% at 60% 100%, rgba(247, 198, 174, 0.20) 0%, transparent 70%),
         linear-gradient(180deg, #fcf3f0 0%, #fdfafc 52%, #fcf5f2 100%);
     }
-    body[data-sky="clear-night"] #sky-backdrop {
-      background:
-        radial-gradient(ellipse 82% 54% at 86% 4%, rgba(92, 108, 172, 0.38) 0%, transparent 64%),
-        radial-gradient(ellipse 72% 48% at 12% 10%, rgba(118, 134, 186, 0.28) 0%, transparent 64%),
-        radial-gradient(ellipse 88% 48% at 52% 100%, rgba(138, 146, 198, 0.28) 0%, transparent 70%),
-        linear-gradient(180deg, #c9d2e8 0%, #e1e6f4 54%, #d0d8ec 100%);
-    }
     body[data-sky="partly-cloudy"] #sky-backdrop {
       background:
         radial-gradient(ellipse 72% 46% at 84% 6%, rgba(140, 196, 250, 0.21) 0%, transparent 60%),
@@ -145,20 +138,7 @@
         linear-gradient(180deg, #f2f4f6 0%, #fbfcfc 54%, #f3f5f7 100%);
     }
 
-    /* Condition textures — twilight edge glints, cloud mist, rain sheen & falling snow */
-    body[data-sky="clear-night"] #condition-layer {
-      opacity: 0.58;
-      background-image:
-        radial-gradient(circle at 91% 10%, rgba(255, 255, 255, 0.85) 0 1.4px, transparent 2.4px),
-        radial-gradient(circle at 84% 18%, rgba(255, 255, 255, 0.72) 0 1.1px, transparent 2px),
-        radial-gradient(circle at 95% 23%, rgba(255, 255, 255, 0.75) 0 1.3px, transparent 2.2px),
-        radial-gradient(circle at 79% 7%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1.9px),
-        radial-gradient(circle at 88% 29%, rgba(255, 255, 255, 0.60) 0 1.1px, transparent 2px),
-        radial-gradient(circle at 94% 38%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.9px),
-        radial-gradient(circle at 7% 14%, rgba(255, 255, 255, 0.68) 0 1.2px, transparent 2.1px),
-        radial-gradient(circle at 14% 7%, rgba(255, 255, 255, 0.60) 0 1px, transparent 1.9px),
-        radial-gradient(circle at 4% 30%, rgba(255, 255, 255, 0.52) 0 1px, transparent 1.8px);
-    }
+    /* Condition textures — cloud mist, rain sheen & falling snow */
     body[data-sky="cloudy"] #condition-layer,
     body[data-sky="partly-cloudy"] #condition-layer,
     body[data-sky="fog"] #condition-layer {
@@ -1888,7 +1868,6 @@
 
       function resolveSkyTheme() {
         const cond = String(state.data.currentCondition || '').toLowerCase();
-        const isDay = state.data.isDaytime !== false;
         const hr = state.data.localHour ?? 12;
 
         if (cond.includes('thunder') || cond.includes('storm') || cond.includes('lightning')) return 'storm';
@@ -1897,7 +1876,6 @@
         if (cond.includes('rain') || cond.includes('shower')) return 'rain';
         if (cond.includes('snow') || cond.includes('sleet') || cond.includes('flurr')) return 'snow';
         if (cond.includes('fog') || cond.includes('mist') || cond.includes('haze')) return 'fog';
-        if (!isDay || hr < 5 || hr >= 20) return 'clear-night';
         if (cond.includes('overcast') || cond.includes('mostly cloudy') || cond === 'cloudy') return 'cloudy';
         if (cond.includes('partly') || cond.includes('cloud')) return 'partly-cloudy';
         if (hr >= 5 && hr <= 7) return 'clear-dawn';
