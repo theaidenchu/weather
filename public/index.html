@@ -354,6 +354,55 @@
     .pill-tab[aria-selected="false"]:hover {
       background-color: rgba(15, 23, 42, 0.10);
     }
+    .compare-subpill {
+      border-radius: 9999px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background-color: transparent;
+      color: #4b5563;
+      font-weight: 500;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .compare-subpill:hover {
+      background-color: rgba(15, 23, 42, 0.06);
+      color: #18191b;
+    }
+    .compare-subpill[aria-pressed="true"] {
+      background-color: rgba(54, 98, 216, 0.12);
+      border-color: rgba(54, 98, 216, 0.34);
+      color: #254db8;
+      font-weight: 600;
+    }
+    body[data-sky-tone="dark"] .compare-subpill {
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+    }
+    body[data-sky-tone="dark"] .compare-subpill:hover {
+      background-color: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+    }
+    body[data-sky-tone="dark"] .compare-subpill[aria-pressed="true"] {
+      background-color: rgba(96, 165, 250, 0.22);
+      border-color: rgba(147, 197, 253, 0.45);
+      color: #e0f2fe;
+    }
+    .compare-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .compare-dot--high { background-color: #22c55e; box-shadow: 0 0 0 2.5px rgba(34, 197, 94, 0.18); }
+    .compare-dot--mid  { background-color: #f59e0b; box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.20); }
+    .compare-dot--low  { background-color: #ef4444; box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.20); }
+    .compare-side-strip {
+      background-color: rgba(15, 23, 42, 0.032);
+      border-radius: 7px;
+    }
+    body[data-sky-tone="dark"] .compare-side-strip {
+      background-color: rgba(255, 255, 255, 0.055);
+    }
 
     /* Top-right source text indicator — zero white box */
     .src-active {
@@ -642,12 +691,22 @@
           <p id="forecast-meta" class="ink-muted text-xs sm:text-[13px] mt-1">Cupertino, California · As of 10:25 AM PST</p>
         </div>
 
-        <!-- Standalone Top Pill Bar: Overview, Feels Like, Wind, UV Index -->
+        <!-- Standalone Top Pill Bar: Overview, Feels Like, Wind, UV Index + Compare -->
         <div id="pill-bar" class="flex flex-wrap items-center gap-2 mb-7" role="tablist" aria-label="Forecast metrics">
-          <button id="tab-overview" type="button" role="tab" data-tab="overview" aria-selected="true" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">Overview</button>
-          <button id="tab-feelsLike" type="button" role="tab" data-tab="feelsLike" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">Feels Like</button>
-          <button id="tab-wind" type="button" role="tab" data-tab="wind" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">Wind</button>
-          <button id="tab-uv" type="button" role="tab" data-tab="uv" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">UV Index</button>
+          <div id="hourly-metric-tabs" class="flex flex-wrap items-center gap-2">
+            <button id="tab-overview" type="button" role="tab" data-tab="overview" aria-selected="true" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">Overview</button>
+            <button id="tab-feelsLike" type="button" role="tab" data-tab="feelsLike" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">Feels Like</button>
+            <button id="tab-wind" type="button" role="tab" data-tab="wind" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">Wind</button>
+            <button id="tab-uv" type="button" role="tab" data-tab="uv" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">UV Index</button>
+          </div>
+          <span id="compare-divider" class="h-4 w-px bg-slate-900/15 dark:bg-white/15 mx-0.5" aria-hidden="true"></span>
+          <div class="inline-flex flex-wrap items-center gap-1.5">
+            <button id="compare-toggle" type="button" aria-selected="false" aria-pressed="false" class="pill-tab px-3.5 py-1.5 text-xs sm:text-[13px]">Compare</button>
+            <div id="compare-mode-group" class="hidden inline-flex items-center gap-1" role="group" aria-label="Compare display mode">
+              <button id="compare-mode-dots" type="button" aria-pressed="true" class="compare-subpill px-2.5 py-1 text-[11.5px]">Dots</button>
+              <button id="compare-mode-side" type="button" aria-pressed="false" class="compare-subpill px-2.5 py-1 text-[11.5px]">Side-by-Side</button>
+            </div>
+          </div>
         </div>
 
         <!-- Day Heading -->
@@ -801,6 +860,10 @@
         source: initialRoute.source,
         pane: initialRoute.pane, // 'hourly' | '10day'
         tab: 'overview',         // 'overview' | 'feelsLike' | 'wind' | 'uv'
+        compareMode: 'off',      // 'off' | 'dots' | 'side'
+        compareLastActive: 'dots',
+        compareStatus: 'idle',   // 'idle' | 'loading' | 'ready' | 'error'
+        compareData: null,
         expandedDayIndex: null,
         isLoading: false,
         liveError: null,
@@ -817,8 +880,10 @@
       const responseCache = new Map();
       const alertsCache = new Map();
       let activeAbortController = null;
+      let compareAbortController = null;
       let alertsAbortController = null;
       let latestRequestId = 0;
+      let latestCompareRequestId = 0;
       let latestAlertsRequestId = 0;
 
       // =========================================================================
@@ -1279,6 +1344,132 @@
           state.expandedDayIndex = null;
           renderAll();
         }
+      }
+
+      function otherSourceName() {
+        return state.source === 'weather.com' ? 'msn' : 'weather.com';
+      }
+      function otherSourceShortLabel() {
+        return state.source === 'weather.com' ? 'MSN' : 'W.com';
+      }
+
+      // On-demand cross-check fetch: only runs when Compare is turned ON
+      async function loadCompareSource() {
+        if (state.compareMode === 'off') {
+          if (compareAbortController) compareAbortController.abort();
+          state.compareStatus = 'idle';
+          state.compareData = null;
+          renderForecast();
+          return;
+        }
+        const other = otherSourceName();
+        const viewKey = other === 'weather.com' ? state.pane : 'all';
+        const cacheKey = `${other}:${viewKey}:${state.location.lat.toFixed(3)},${state.location.lon.toFixed(3)}`;
+        const cached = responseCache.get(cacheKey);
+        const ttlMs = other === 'weather.com' ? API_CONFIG.weatherComCacheTtlMs : API_CONFIG.msnCacheTtlMs;
+        if (cached && Date.now() - cached.ts < ttlMs) {
+          state.compareData = cached.data;
+          state.compareStatus = 'ready';
+          renderForecast();
+          return;
+        }
+
+        if (compareAbortController) compareAbortController.abort();
+        compareAbortController = new AbortController();
+        const reqId = ++latestCompareRequestId;
+        state.compareStatus = 'loading';
+        renderCompareControls();
+
+        try {
+          const normalized =
+            other === 'weather.com'
+              ? await fetchWeatherComJson(state.location.lat, state.location.lon, compareAbortController.signal, state.pane)
+              : await fetchMsnWeatherJson(state.location.lat, state.location.lon, compareAbortController.signal);
+          if (reqId !== latestCompareRequestId || state.compareMode === 'off') return;
+          responseCache.set(cacheKey, { ts: Date.now(), data: normalized });
+          state.compareData = normalized;
+          state.compareStatus = 'ready';
+          renderForecast();
+        } catch (err) {
+          if (reqId !== latestCompareRequestId || (err && err.name === 'AbortError')) return;
+          console.warn('[Skyline Weather] Compare fetch failed for', other, err);
+          state.compareData = null;
+          state.compareStatus = 'error';
+          renderForecast();
+        }
+      }
+
+      function conditionBucket(cond) {
+        const s = String(cond || '').toLowerCase();
+        if (/(thunder|storm|lightning|snow|sleet|blizzard|ice|hail|flurr|wintry)/.test(s)) return 4;
+        if (/(rain|shower|drizzle|sprinkle)/.test(s)) return 3;
+        if (/(overcast|cloudy|fog|mist|haze|smoke)/.test(s) && !/partly|mostly sunny/.test(s)) return 2;
+        if (/(partly|mostly sunny|few clouds|scattered)/.test(s)) return 1;
+        return 0;
+      }
+
+      function agreementTierFromScore(score) {
+        if (score >= 78) return { key: 'high', label: 'High agreement', dotClass: 'compare-dot--high' };
+        if (score >= 52) return { key: 'mid', label: 'Moderate split', dotClass: 'compare-dot--mid' };
+        return { key: 'low', label: 'Low agreement', dotClass: 'compare-dot--low' };
+      }
+
+      function scoreHourlyAgreement(a, b) {
+        const dTemp = Math.abs(Math.round(a.tempF) - Math.round(b.tempF));
+        const dRain = Math.abs(Math.round(a.precipChance || 0) - Math.round(b.precipChance || 0));
+        const dCond = Math.abs(conditionBucket(a.condition) - conditionBucket(b.condition));
+        const tempPen = Math.min(1, dTemp / 6);
+        const rainPen = Math.min(1, dRain / 45);
+        const condPen = dCond === 0 ? 0 : dCond === 1 ? 0.35 : 1;
+        const penalty = 0.45 * tempPen + 0.35 * rainPen + 0.20 * condPen;
+        const score = Math.round((1 - Math.min(1, penalty)) * 100);
+        return { score, dTemp, dRain, ...agreementTierFromScore(score) };
+      }
+
+      function scoreDailyAgreement(a, b) {
+        const dHigh = Math.abs(Math.round(a.highF) - Math.round(b.highF));
+        const dLow = Math.abs(Math.round(a.lowF) - Math.round(b.lowF));
+        const dTemp = (dHigh + dLow) / 2;
+        const dRain = Math.abs(Math.round(a.precipChance || 0) - Math.round(b.precipChance || 0));
+        const dCond = Math.abs(conditionBucket(a.condition) - conditionBucket(b.condition));
+        const tempPen = Math.min(1, dTemp / 6);
+        const rainPen = Math.min(1, dRain / 45);
+        const condPen = dCond === 0 ? 0 : dCond === 1 ? 0.35 : 1;
+        const penalty = 0.45 * tempPen + 0.35 * rainPen + 0.20 * condPen;
+        const score = Math.round((1 - Math.min(1, penalty)) * 100);
+        return { score, dHigh, dLow, dRain, ...agreementTierFromScore(score) };
+      }
+
+      function matchHourlyItem(item, otherHours) {
+        if (!otherHours || !otherHours.length) return null;
+        if (item.label === 'Now') {
+          return otherHours.find((h) => h.label === 'Now') || otherHours[0];
+        }
+        const targetKey = `${item.dayHeading || ''}|${String(item.label || '').toLowerCase()}`;
+        const exact = otherHours.find((h) => `${h.dayHeading || ''}|${String(h.label || '').toLowerCase()}` === targetKey);
+        if (exact) return exact;
+        if (item.epochMs != null) {
+          let best = null;
+          let bestDiff = 2700000; // 45 min tolerance
+          for (const h of otherHours) {
+            if (h.epochMs == null) continue;
+            const diff = Math.abs(h.epochMs - item.epochMs);
+            if (diff <= bestDiff) {
+              bestDiff = diff;
+              best = h;
+            }
+          }
+          return best;
+        }
+        return null;
+      }
+
+      function matchDailyItem(item, idx, otherDays) {
+        if (!otherDays || !otherDays.length) return null;
+        if (idx === 0) return otherDays[0];
+        const lbl = String(item.label || '').toLowerCase();
+        const exact = otherDays.find((d) => String(d.label || '').toLowerCase() === lbl);
+        return exact || otherDays[idx] || null;
       }
 
       function alertSeverityRank(sev) {
@@ -2073,6 +2264,29 @@
         }
       }
 
+      function renderCompareControls() {
+        const toggleBtn = document.getElementById('compare-toggle');
+        const modeGroup = document.getElementById('compare-mode-group');
+        const dotsBtn = document.getElementById('compare-mode-dots');
+        const sideBtn = document.getElementById('compare-mode-side');
+        if (!toggleBtn || !modeGroup) return;
+        const isOn = state.compareMode !== 'off';
+        toggleBtn.setAttribute('aria-selected', String(isOn));
+        toggleBtn.setAttribute('aria-pressed', String(isOn));
+        if (!isOn) {
+          toggleBtn.textContent = 'Compare';
+        } else if (state.compareStatus === 'loading') {
+          toggleBtn.textContent = `Comparing ${otherSourceShortLabel()}…`;
+        } else if (state.compareStatus === 'error') {
+          toggleBtn.textContent = `Compare (${otherSourceShortLabel()} offline)`;
+        } else {
+          toggleBtn.textContent = `Compare vs ${otherSourceShortLabel()}`;
+        }
+        modeGroup.classList.toggle('hidden', !isOn);
+        if (dotsBtn) dotsBtn.setAttribute('aria-pressed', String(state.compareMode === 'dots'));
+        if (sideBtn) sideBtn.setAttribute('aria-pressed', String(state.compareMode === 'side'));
+      }
+
       function renderForecast() {
         const isHourly = state.pane === 'hourly';
         document.getElementById('forecast-heading').textContent = isHourly
@@ -2080,15 +2294,18 @@
           : `${state.data.shortName} Daily Forecast`;
         renderForecastMeta();
 
-        const pillBar = document.getElementById('pill-bar');
+        const hourlyTabs = document.getElementById('hourly-metric-tabs');
+        const compareDivider = document.getElementById('compare-divider');
         const dayHeading = document.getElementById('day-heading');
         if (isHourly) {
-          pillBar.classList.remove('hidden');
+          if (hourlyTabs) hourlyTabs.classList.remove('hidden');
+          if (compareDivider) compareDivider.classList.remove('hidden');
           dayHeading.classList.remove('hidden');
           const firstHour = state.data.hourly.find((x) => x.kind === 'hour');
           dayHeading.textContent = (firstHour && firstHour.dayHeading) || 'Today';
         } else {
-          pillBar.classList.add('hidden');
+          if (hourlyTabs) hourlyTabs.classList.add('hidden');
+          if (compareDivider) compareDivider.classList.add('hidden');
           dayHeading.classList.add('hidden');
         }
 
@@ -2096,6 +2313,7 @@
           const btn = document.getElementById(`tab-${t}`);
           if (btn) btn.setAttribute('aria-selected', String(state.tab === t));
         });
+        renderCompareControls();
 
         renderTableHeader(isHourly);
         renderForecastRows(isHourly);
@@ -2240,6 +2458,10 @@
             return Math.max(0, Math.min(1, (temp - globalMin) / globalSpan));
           };
 
+          const compareReady = state.compareMode !== 'off' && state.compareStatus === 'ready' && state.compareData && Array.isArray(state.compareData.daily);
+          const otherDays = compareReady ? state.compareData.daily : null;
+          const otherLbl = otherSourceShortLabel();
+
           list.innerHTML = items
             .map((item, idx) => {
               const loVal = Number.isFinite(item.lowF) ? item.lowF : globalMin;
@@ -2254,6 +2476,29 @@
               const deg = Math.round(item.windDeg || 0);
               const expanded = state.expandedDayIndex === idx;
               const gustLabel = Number.isFinite(item.windGustMph) ? `${Math.round(item.windGustMph)} mph` : '—';
+
+              let dotHtml = '';
+              let sideStripHtml = '';
+              if (otherDays) {
+                const peer = matchDailyItem(item, idx, otherDays);
+                if (peer) {
+                  const agr = scoreDailyAgreement(item, peer);
+                  const peerPrecip = Math.round(peer.precipChance || 0);
+                  const tip = `${agr.label} (${agr.score}%) · ${otherLbl}: ${Math.round(peer.lowF)}°–${Math.round(peer.highF)}°, ${peerPrecip}% ${peer.condition}`;
+                  dotHtml = `<span class="compare-dot ${agr.dotClass} ml-1.5" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"></span>`;
+                  if (state.compareMode === 'side') {
+                    sideStripHtml = `
+                      <div class="compare-side-strip flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1.5 mb-2 text-[12px] ink-secondary">
+                        <span class="inline-flex items-center gap-1.5 font-semibold ink-primary">${dotHtml.replace(' ml-1.5', '')}${escapeHtml(otherLbl)}</span>
+                        <span>${Math.round(peer.lowF)}° / ${Math.round(peer.highF)}°</span>
+                        <span>${peerPrecip > 0 ? `${peerPrecip}% ` : ''}${escapeHtml(peer.condition)}</span>
+                        <span class="ink-muted">${Math.round(peer.windMph || 0)} mph ${escapeHtml(peer.windDir || '')}</span>
+                        <span class="ink-muted ml-auto">${agr.score}% match</span>
+                      </div>`;
+                  }
+                }
+              }
+
               return `
                 <div class="py-0.5">
                   <button
@@ -2262,7 +2507,7 @@
                     class="w-full text-left grid grid-cols-[64px_1fr_42px_110px_42px_84px_20px] sm:grid-cols-[80px_minmax(220px,1.15fr)_48px_minmax(185px,1.35fr)_52px_100px_24px] items-center gap-2 sm:gap-3 py-4 text-[15px] hover:bg-slate-900/[0.025] transition-colors rounded-lg"
                     aria-expanded="${expanded}"
                   >
-                    <span class="ink-primary font-extrabold text-[15.5px] whitespace-nowrap">${escapeHtml(item.label)}</span>
+                    <span class="ink-primary font-extrabold text-[15.5px] whitespace-nowrap inline-flex items-center">${escapeHtml(item.label)}${state.compareMode === 'dots' ? dotHtml : ''}</span>
                     ${skyConditionCell(item)}
                     <span class="ink-muted font-medium text-right">${Math.round(item.lowF)}°</span>
                     <div class="h-[7px] rounded-full temp-bar-track relative overflow-hidden">
@@ -2287,6 +2532,7 @@
                       </svg>
                     </span>
                   </button>
+                  ${sideStripHtml}
                   ${
                     expanded
                       ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 px-2 pb-4 pt-1 text-xs">
@@ -2311,6 +2557,10 @@
         const maxTemp = Math.max(...allFeelsVals);
         const tempSpan = Math.max(4, maxTemp - minTemp);
         const maxWind = Math.max(12, ...hourOnly.map((x) => x.windMph || 0));
+
+        const compareHourlyReady = state.compareMode !== 'off' && state.compareStatus === 'ready' && state.compareData && Array.isArray(state.compareData.hourly);
+        const otherHours = compareHourlyReady ? state.compareData.hourly.filter((x) => x.kind === 'hour') : null;
+        const otherHourlyLbl = otherSourceShortLabel();
 
         let lastDayHeading = (hourOnly[0] && hourOnly[0].dayHeading) || '';
 
@@ -2337,13 +2587,41 @@
               );
             }
 
-            const timeCell = `<span class="ink-primary font-extrabold text-[15.5px]">${escapeHtml(item.label)}</span>`;
+            let hourDotHtml = '';
+            let hourSideHtml = '';
+            if (otherHours) {
+              const peer = matchHourlyItem(item, otherHours);
+              if (peer) {
+                const agr = scoreHourlyAgreement(item, peer);
+                const peerPrecip = Math.round(peer.precipChance || 0);
+                const tip = `${agr.label} (${agr.score}%) · ${otherHourlyLbl}: ${Math.round(peer.tempF)}°, ${peerPrecip}% ${peer.condition}, ${Math.round(peer.windMph || 0)} mph`;
+                hourDotHtml = `<span class="compare-dot ${agr.dotClass} ml-1.5" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"></span>`;
+                if (state.compareMode === 'side') {
+                  const tabDetail =
+                    state.tab === 'feelsLike'
+                      ? `Feels ${Math.round(peer.feelsLikeF)}° (Actual ${Math.round(peer.tempF)}°)`
+                      : state.tab === 'wind'
+                        ? `${Math.round(peer.windMph || 0)} mph ${escapeHtml(peer.windDir || '')}${Number.isFinite(peer.windGustMph) ? ` · Gust ${Math.round(peer.windGustMph)} mph` : ''}`
+                        : state.tab === 'uv'
+                          ? `UV ${Math.round(peer.uvIndex ?? 0)}`
+                          : `${Math.round(peer.tempF)}° · ${peerPrecip > 0 ? `${peerPrecip}% ` : ''}${escapeHtml(peer.condition)} · ${Math.round(peer.windMph || 0)} mph`;
+                  hourSideHtml = `
+                    <div class="compare-side-strip flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1.5 mb-2 text-[12px] ink-secondary">
+                      <span class="inline-flex items-center gap-1.5 font-semibold ink-primary">${hourDotHtml.replace(' ml-1.5', '')}${escapeHtml(otherHourlyLbl)}</span>
+                      <span>${tabDetail}</span>
+                      <span class="ink-muted ml-auto">${agr.score}% match</span>
+                    </div>`;
+                }
+              }
+            }
+
+            const timeCell = `<span class="ink-primary font-extrabold text-[15.5px] inline-flex items-center whitespace-nowrap">${escapeHtml(item.label)}${state.compareMode === 'dots' ? hourDotHtml : ''}</span>`;
 
             if (state.tab === 'overview') {
               const deg = Math.round(item.windDeg || 0);
               return (
                 dayDividerHtml +
-                `<div class="grid grid-cols-[64px_1fr_68px_68px_68px] sm:grid-cols-[80px_1fr_96px_96px_96px_96px] items-center gap-2 sm:gap-3 py-3 text-[15px]">
+                `<div><div class="grid grid-cols-[64px_1fr_68px_68px_68px] sm:grid-cols-[80px_1fr_96px_96px_96px_96px] items-center gap-2 sm:gap-3 py-3 text-[15px]">
                   ${timeCell}
                   ${skyConditionCell(item)}
                   <div class="ink-primary font-extrabold text-[15.5px] text-center">${Math.round(item.tempF)}°</div>
@@ -2358,7 +2636,7 @@
                       <span>${escapeHtml(item.windDir)}</span>
                     </div>
                   </div>
-                </div>`
+                </div>${hourSideHtml}</div>`
               );
             }
 
@@ -2394,7 +2672,7 @@
 
               return (
                 dayDividerHtml +
-                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-3 text-[15px]">
+                `<div><div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-3 text-[15px]">
                   ${timeCell}
                   ${skyConditionCell(item)}
                   <div class="relative h-9 min-w-0">
@@ -2403,7 +2681,7 @@
                     ${actualPillHtml}
                     <span class="absolute top-1/2 z-20 inline-flex items-center justify-center rounded-full min-w-[46px] px-3 py-1.5 text-[14px] font-bold text-white" style="left:${feelsPos};transform:translate(-50%,-50%);background-color:#5ea8ab;" title="Feels like: ${feelsVal}° (Actual: ${actualVal}°)">${feelsVal}°</span>
                   </div>
-                </div>`
+                </div>${hourSideHtml}</div>`
               );
             }
 
@@ -2417,7 +2695,7 @@
                   : `<span class="text-xs ink-muted opacity-65 whitespace-nowrap ml-1">${escapeHtml(item.windDir)}</span>`;
               return (
                 dayDividerHtml +
-                `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-3 text-[15px]">
+                `<div><div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-3 text-[15px]">
                   ${timeCell}
                   ${skyConditionCell(item)}
                   <div class="flex items-center gap-1.5 min-w-0">
@@ -2430,7 +2708,7 @@
                     </span>
                     ${gustHtml}
                   </div>
-                </div>`
+                </div>${hourSideHtml}</div>`
               );
             }
 
@@ -2439,7 +2717,7 @@
             const uvTrackPct = uv === 0 ? 0 : Math.min(64, 8 + uv * 6);
             return (
               dayDividerHtml +
-              `<div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-3 text-[15px]">
+              `<div><div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-3 text-[15px]">
                 ${timeCell}
                 ${skyConditionCell(item)}
                 <div class="flex items-center gap-1.5 min-w-0">
@@ -2449,7 +2727,7 @@
                     style="width:${circle.size}px;height:${circle.size}px;background-color:${circle.bg};color:${circle.color};"
                   >${uv}</span>
                 </div>
-              </div>`
+              </div>${hourSideHtml}</div>`
             );
           })
           .join('');
@@ -2476,6 +2754,7 @@
             input.value = '';
             input.blur();
             loadWeatherForActiveSource();
+            if (state.compareMode !== 'off') loadCompareSource();
             loadAlertsForLocation();
             return;
           }
@@ -2496,6 +2775,7 @@
             input.placeholder = 'Search a place, forecast, or zip';
             input.blur();
             loadWeatherForActiveSource();
+            if (state.compareMode !== 'off') loadCompareSource();
             loadAlertsForLocation();
           } else {
             input.placeholder = 'Not found — try another city or zip';
@@ -2531,6 +2811,7 @@
             renderHeader();
           }
           loadWeatherForActiveSource();
+          if (state.compareMode !== 'off') loadCompareSource();
         }
 
         document.getElementById('src-weathercom').addEventListener('click', () => navigateRoute('weather.com', state.pane, true));
@@ -2551,6 +2832,31 @@
             state.tab = tabId;
             renderForecast();
           });
+        });
+
+        document.getElementById('compare-toggle').addEventListener('click', () => {
+          if (state.compareMode === 'off') {
+            state.compareMode = state.compareLastActive || 'dots';
+            renderCompareControls();
+            loadCompareSource();
+          } else {
+            state.compareMode = 'off';
+            loadCompareSource();
+          }
+        });
+
+        document.getElementById('compare-mode-dots').addEventListener('click', () => {
+          state.compareMode = 'dots';
+          state.compareLastActive = 'dots';
+          renderForecast();
+          if (state.compareStatus !== 'ready') loadCompareSource();
+        });
+
+        document.getElementById('compare-mode-side').addEventListener('click', () => {
+          state.compareMode = 'side';
+          state.compareLastActive = 'side';
+          renderForecast();
+          if (state.compareStatus !== 'ready') loadCompareSource();
         });
 
         document.getElementById('location-search-form').addEventListener('submit', handleLocationSearch);
