@@ -403,6 +403,26 @@
     body[data-sky-tone="dark"] .compare-side-strip {
       background-color: rgba(255, 255, 255, 0.055);
     }
+    #compare-divider {
+      background-color: rgba(15, 23, 42, 0.14);
+    }
+    body[data-sky-tone="dark"] #compare-divider {
+      background-color: rgba(255, 255, 255, 0.18);
+    }
+    .aqi-ring-track {
+      stroke: rgba(15, 23, 42, 0.08);
+    }
+    body[data-sky-tone="dark"] .aqi-ring-track {
+      stroke: rgba(255, 255, 255, 0.12);
+    }
+    .aqi-card-soft {
+      background-color: rgba(15, 23, 42, 0.03);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    body[data-sky-tone="dark"] .aqi-card-soft {
+      background-color: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.11);
+    }
 
     /* Top-right source text indicator — zero white box */
     .src-active {
@@ -680,6 +700,21 @@
             </svg>
             <span>10 Day</span>
           </button>
+
+          <button
+            id="pane-aqi"
+            type="button"
+            data-pane="aqi"
+            class="nav-item w-full flex items-center justify-start gap-2.5 px-3 py-2 text-[14px] text-left"
+            aria-current="false"
+          >
+            <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12.8 19.6A2 2 0 1 0 14 16H2"/>
+              <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/>
+              <path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>
+            </svg>
+            <span>Air Quality</span>
+          </button>
         </nav>
       </aside>
 
@@ -698,8 +733,9 @@
             <button id="tab-feelsLike" type="button" role="tab" data-tab="feelsLike" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">Feels Like</button>
             <button id="tab-wind" type="button" role="tab" data-tab="wind" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">Wind</button>
             <button id="tab-uv" type="button" role="tab" data-tab="uv" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">UV Index</button>
+            <button id="tab-cloud" type="button" role="tab" data-tab="cloud" aria-selected="false" class="pill-tab px-4 py-1.5 text-xs sm:text-[13px]">Cloud Cover</button>
           </div>
-          <span id="compare-divider" class="h-4 w-px bg-slate-900/15 dark:bg-white/15 mx-0.5" aria-hidden="true"></span>
+          <span id="compare-divider" class="h-4 w-px mx-0.5" aria-hidden="true"></span>
           <div class="inline-flex flex-wrap items-center gap-1.5">
             <button id="compare-toggle" type="button" aria-selected="false" aria-pressed="false" class="pill-tab px-3.5 py-1.5 text-xs sm:text-[13px]">Compare</button>
             <div id="compare-mode-group" class="hidden inline-flex items-center gap-1" role="group" aria-label="Compare display mode">
@@ -802,25 +838,25 @@
           localHour: 10,
           currentCondition: 'Mostly Cloudy',
           hourly: [
-            { kind: 'hour', dayHeading: 'Friday, January 1', label: 'Now', tempF: 57, feelsLikeF: 54, condition: 'Mostly Cloudy', precipChance: 10, precipIn: 0, windMph: 12, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 81, uvIndex: 0, isDaytime: true },
-            { kind: 'hour', dayHeading: 'Friday, January 1', label: '11 am', tempF: 56, feelsLikeF: 56, condition: 'Light Rain', precipChance: 20, precipIn: 0.01, windMph: 10, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 82, uvIndex: 1, isDaytime: true },
-            { kind: 'hour', dayHeading: 'Friday, January 1', label: '12 pm', tempF: 56, feelsLikeF: 56, condition: 'Light Rain', precipChance: 20, precipIn: 0.01, windMph: 12, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 80, uvIndex: 1, isDaytime: true },
-            { kind: 'hour', dayHeading: 'Friday, January 1', label: '1 pm', tempF: 56, feelsLikeF: 56, condition: 'Light Rain', precipChance: 20, precipIn: 0.01, windMph: 10, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 79, uvIndex: 0, isDaytime: true },
-            { kind: 'hour', dayHeading: 'Friday, January 1', label: '2 pm', tempF: 56, feelsLikeF: 56, condition: 'Light Rain', precipChance: 20, precipIn: 0.01, windMph: 10, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 78, uvIndex: 0, isDaytime: true },
-            { kind: 'hour', dayHeading: 'Friday, January 1', label: '3 pm', tempF: 56, feelsLikeF: 56, condition: 'Cloudy', precipChance: 10, precipIn: 0, windMph: 9, windGustMph: null, windDir: 'NW', windDeg: 315, humidity: 77, uvIndex: 0, isDaytime: true }
+            { kind: 'hour', dayHeading: 'Friday, January 1', label: 'Now', tempF: 57, feelsLikeF: 54, condition: 'Mostly Cloudy', precipChance: 10, precipIn: 0, windMph: 12, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 81, uvIndex: 0, cloudCover: 78, isDaytime: true },
+            { kind: 'hour', dayHeading: 'Friday, January 1', label: '11 am', tempF: 56, feelsLikeF: 56, condition: 'Light Rain', precipChance: 20, precipIn: 0.01, windMph: 10, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 82, uvIndex: 1, cloudCover: 92, isDaytime: true },
+            { kind: 'hour', dayHeading: 'Friday, January 1', label: '12 pm', tempF: 56, feelsLikeF: 56, condition: 'Light Rain', precipChance: 20, precipIn: 0.01, windMph: 12, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 80, uvIndex: 1, cloudCover: 95, isDaytime: true },
+            { kind: 'hour', dayHeading: 'Friday, January 1', label: '1 pm', tempF: 56, feelsLikeF: 56, condition: 'Light Rain', precipChance: 20, precipIn: 0.01, windMph: 10, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 79, uvIndex: 0, cloudCover: 90, isDaytime: true },
+            { kind: 'hour', dayHeading: 'Friday, January 1', label: '2 pm', tempF: 56, feelsLikeF: 56, condition: 'Light Rain', precipChance: 20, precipIn: 0.01, windMph: 10, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 78, uvIndex: 0, cloudCover: 88, isDaytime: true },
+            { kind: 'hour', dayHeading: 'Friday, January 1', label: '3 pm', tempF: 56, feelsLikeF: 56, condition: 'Cloudy', precipChance: 10, precipIn: 0, windMph: 9, windGustMph: null, windDir: 'NW', windDeg: 315, humidity: 77, uvIndex: 0, cloudCover: 84, isDaytime: true }
           ],
           daily: [
-            { label: 'Today', highF: 57, lowF: 51, feelsHighF: 57, feelsLowF: 51, condition: 'Rain', precipChance: 75, windMph: 17, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 82, uvIndex: 1 },
-            { label: 'Sat 02', highF: 58, lowF: 51, feelsHighF: 58, feelsLowF: 51, condition: 'Partly Sunny', precipChance: 75, windMph: 17, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 69, uvIndex: 2 },
-            { label: 'Sun 03', highF: 58, lowF: 51, feelsHighF: 58, feelsLowF: 51, condition: 'Heavy Rain', precipChance: 75, windMph: 17, windGustMph: null, windDir: 'S', windDeg: 180, humidity: 82, uvIndex: 0 },
-            { label: 'Mon 04', highF: 61, lowF: 56, feelsHighF: 61, feelsLowF: 56, condition: 'Rain', precipChance: 75, windMph: 8, windGustMph: null, windDir: 'SE', windDeg: 135, humidity: 86, uvIndex: 1 },
-            { label: 'Tue 05', highF: 62, lowF: 59, feelsHighF: 62, feelsLowF: 59, condition: 'Light Rain', precipChance: 35, windMph: 10, windGustMph: null, windDir: 'SE', windDeg: 135, humidity: 88, uvIndex: 0 },
-            { label: 'Wed 06', highF: 61, lowF: 59, feelsHighF: 61, feelsLowF: 59, condition: 'Light Rain', precipChance: 45, windMph: 7, windGustMph: null, windDir: 'S', windDeg: 180, humidity: 88, uvIndex: 1 },
-            { label: 'Thu 07', highF: 61, lowF: 56, feelsHighF: 61, feelsLowF: 56, condition: 'Light Rain', precipChance: 65, windMph: 13, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 79, uvIndex: 2 },
-            { label: 'Fri 08', highF: 65, lowF: 54, feelsHighF: 65, feelsLowF: 54, condition: 'Partly Sunny', precipChance: 10, windMph: 7, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 70, uvIndex: 1 },
-            { label: 'Sat 09', highF: 61, lowF: 53, feelsHighF: 61, feelsLowF: 53, condition: 'Rain', precipChance: 60, windMph: 11, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 77, uvIndex: 0 },
-            { label: 'Sun 10', highF: 61, lowF: 54, feelsHighF: 61, feelsLowF: 54, condition: 'Mostly Cloudy', precipChance: 10, windMph: 10, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 74, uvIndex: 1 },
-            { label: 'Mon 11', highF: 61, lowF: 55, feelsHighF: 61, feelsLowF: 55, condition: 'Light Rain', precipChance: 65, windMph: 10, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 74, uvIndex: 0 }
+            { label: 'Today', highF: 57, lowF: 51, feelsHighF: 57, feelsLowF: 51, condition: 'Rain', precipChance: 75, windMph: 17, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 82, uvIndex: 1, cloudCover: 88 },
+            { label: 'Sat 02', highF: 58, lowF: 51, feelsHighF: 58, feelsLowF: 51, condition: 'Partly Sunny', precipChance: 75, windMph: 17, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 69, uvIndex: 2, cloudCover: 45 },
+            { label: 'Sun 03', highF: 58, lowF: 51, feelsHighF: 58, feelsLowF: 51, condition: 'Heavy Rain', precipChance: 75, windMph: 17, windGustMph: null, windDir: 'S', windDeg: 180, humidity: 82, uvIndex: 0, cloudCover: 96 },
+            { label: 'Mon 04', highF: 61, lowF: 56, feelsHighF: 61, feelsLowF: 56, condition: 'Rain', precipChance: 75, windMph: 8, windGustMph: null, windDir: 'SE', windDeg: 135, humidity: 86, uvIndex: 1, cloudCover: 90 },
+            { label: 'Tue 05', highF: 62, lowF: 59, feelsHighF: 62, feelsLowF: 59, condition: 'Light Rain', precipChance: 35, windMph: 10, windGustMph: null, windDir: 'SE', windDeg: 135, humidity: 88, uvIndex: 0, cloudCover: 82 },
+            { label: 'Wed 06', highF: 61, lowF: 59, feelsHighF: 61, feelsLowF: 59, condition: 'Light Rain', precipChance: 45, windMph: 7, windGustMph: null, windDir: 'S', windDeg: 180, humidity: 88, uvIndex: 1, cloudCover: 85 },
+            { label: 'Thu 07', highF: 61, lowF: 56, feelsHighF: 61, feelsLowF: 56, condition: 'Light Rain', precipChance: 65, windMph: 13, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 79, uvIndex: 2, cloudCover: 78 },
+            { label: 'Fri 08', highF: 65, lowF: 54, feelsHighF: 65, feelsLowF: 54, condition: 'Partly Sunny', precipChance: 10, windMph: 7, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 70, uvIndex: 1, cloudCover: 42 },
+            { label: 'Sat 09', highF: 61, lowF: 53, feelsHighF: 61, feelsLowF: 53, condition: 'Rain', precipChance: 60, windMph: 11, windGustMph: null, windDir: 'W', windDeg: 270, humidity: 77, uvIndex: 0, cloudCover: 86 },
+            { label: 'Sun 10', highF: 61, lowF: 54, feelsHighF: 61, feelsLowF: 54, condition: 'Mostly Cloudy', precipChance: 10, windMph: 10, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 74, uvIndex: 1, cloudCover: 74 },
+            { label: 'Mon 11', highF: 61, lowF: 55, feelsHighF: 61, feelsLowF: 55, condition: 'Light Rain', precipChance: 65, windMph: 10, windGustMph: null, windDir: 'N', windDeg: 0, humidity: 74, uvIndex: 0, cloudCover: 84 }
           ]
         };
       }
@@ -842,24 +878,25 @@
           source = 'weather.com';
           rest = parts.slice(1);
         }
-        const pane = rest[0] === 'tenday' || rest[0] === '10day' ? '10day' : 'hourly';
+        const pane = rest[0] === 'tenday' || rest[0] === '10day' ? '10day' : (rest[0] === 'aqi' || rest[0] === 'airquality' ? 'aqi' : 'hourly');
         return { source, pane };
       }
       function sourceSlug(source) {
         return source === 'msn' ? 'msn' : 'weathercom';
       }
       function pathForRoute(source, pane) {
-        return `/${sourceSlug(source)}/${pane === '10day' ? 'tenday' : 'hourbyhour'}`;
+        const seg = pane === '10day' ? 'tenday' : (pane === 'aqi' ? 'aqi' : 'hourbyhour');
+        return `/${sourceSlug(source)}/${seg}`;
       }
       function titleForPane(pane) {
-        return pane === '10day' ? '10-Day Weather+' : 'Hourly Weather+';
+        return pane === '10day' ? '10-Day Weather+' : (pane === 'aqi' ? 'Air Quality+' : 'Hourly Weather+');
       }
 
       const initialRoute = routeFromPathname(window.location.pathname, savedSource);
       const state = {
         source: initialRoute.source,
-        pane: initialRoute.pane, // 'hourly' | '10day'
-        tab: 'overview',         // 'overview' | 'feelsLike' | 'wind' | 'uv'
+        pane: initialRoute.pane, // 'hourly' | '10day' | 'aqi'
+        tab: 'overview',         // 'overview' | 'feelsLike' | 'wind' | 'uv' | 'cloud'
         compareMode: 'off',      // 'off' | 'dots' | 'side'
         compareLastActive: 'dots',
         compareStatus: 'idle',   // 'idle' | 'loading' | 'ready' | 'error'
@@ -870,6 +907,8 @@
         alerts: [],
         alertsStatus: 'loading', // 'loading' | 'ready' | 'unsupported' | 'error'
         activeAlertId: null,
+        aqiData: null,
+        aqiStatus: 'loading',    // 'loading' | 'ready' | 'error'
         location: saved ? saved.location : { ...DEFAULT_LOCATION },
         data: createGroundedSnapshot(
           initialRoute.source,
@@ -879,12 +918,15 @@
 
       const responseCache = new Map();
       const alertsCache = new Map();
+      const aqiCache = new Map();
       let activeAbortController = null;
       let compareAbortController = null;
       let alertsAbortController = null;
+      let aqiAbortController = null;
       let latestRequestId = 0;
       let latestCompareRequestId = 0;
       let latestAlertsRequestId = 0;
+      let latestAqiRequestId = 0;
 
       // =========================================================================
       // 3. LIVE JSON FETCHERS (SAME-ORIGIN WORKER PROXY -> DIRECT FALLBACK)
@@ -1050,6 +1092,7 @@
             windDeg: numOrNull(obs.windDirection) ?? cardinalToDeg(obs.windDirectionCardinal),
             humidity: numOrNull(obs.relativeHumidity) ?? 0,
             uvIndex: numOrNull(obs.uvIndex) ?? 0,
+            cloudCover: numOrNull(obs.cloudCover),
             isDaytime: obs.dayOrNight ? obs.dayOrNight !== 'N' : isDayHour(extractHour(obsTimeIso))
           });
         }
@@ -1082,6 +1125,7 @@
               windDeg: numOrNull(hr.windDirection && hr.windDirection[i]) ?? cardinalToDeg(hr.windDirectionCardinal && hr.windDirectionCardinal[i]),
               humidity: numOrNull(hr.relativeHumidity && hr.relativeHumidity[i]) ?? 0,
               uvIndex: numOrNull(hr.uvIndex && hr.uvIndex[i]) ?? 0,
+              cloudCover: numOrNull(hr.cloudCover && hr.cloudCover[i]),
               isDaytime: hr.dayOrNight ? hr.dayOrNight[i] !== 'N' : isDayHour(extractHour(iso))
             });
           }
@@ -1131,7 +1175,8 @@
               windDir: windDirCard || degToCardinal(windDirDeg),
               windDeg: windDirDeg ?? cardinalToDeg(windDirCard),
               humidity: numOrNull(pickDp(dp.relativeHumidity, dayIdx, nightIdx)) ?? 0,
-              uvIndex: numOrNull(pickDp(dp.uvIndex, dayIdx, nightIdx)) ?? 0
+              uvIndex: numOrNull(pickDp(dp.uvIndex, dayIdx, nightIdx)) ?? 0,
+              cloudCover: numOrNull(pickDp(dp.cloudCover, dayIdx, nightIdx))
             });
           }
         }
@@ -1201,6 +1246,7 @@
             windDeg: curWind.deg,
             humidity: numOrNull(cur.rh) ?? 0,
             uvIndex: numOrNull(cur.uv) ?? 0,
+            cloudCover: numOrNull(cur.cloudCover),
             isDaytime: msnIsDaytime(cur, curHour)
           });
         }
@@ -1254,6 +1300,7 @@
               windDeg: parsedWind.deg,
               humidity: numOrNull(item.rh) ?? 0,
               uvIndex: numOrNull(item.uv) ?? 0,
+              cloudCover: numOrNull(item.cloudCover),
               isDaytime: msnIsDaytime(item, itemHour)
             });
           }
@@ -1283,7 +1330,8 @@
             windDir: parsedWind.cardinal,
             windDeg: parsedWind.deg,
             humidity: numOrNull(dayPart.rh) ?? numOrNull(d.rh) ?? 0,
-            uvIndex: numOrNull(d.uv) ?? numOrNull(dayPart.uv) ?? 0
+            uvIndex: numOrNull(d.uv) ?? numOrNull(dayPart.uv) ?? 0,
+            cloudCover: numOrNull(dayPart.cloudCover) ?? numOrNull(d.cloudCover)
           });
         }
 
@@ -1472,6 +1520,65 @@
         return exact || otherDays[idx] || null;
       }
 
+      function dailyDiffParts(item, peer) {
+        const parts = [];
+        const loDiff = Math.round(item.lowF) !== Math.round(peer.lowF);
+        const hiDiff = Math.round(item.highF) !== Math.round(peer.highF);
+        if (loDiff && hiDiff) parts.push(`${Math.round(peer.lowF)}° / ${Math.round(peer.highF)}°`);
+        else if (loDiff) parts.push(`Low ${Math.round(peer.lowF)}°`);
+        else if (hiDiff) parts.push(`High ${Math.round(peer.highF)}°`);
+        if (Math.abs(Math.round(item.precipChance || 0) - Math.round(peer.precipChance || 0)) >= 5) {
+          parts.push(`${Math.round(peer.precipChance || 0)}%`);
+        }
+        if (conditionBucket(item.condition) !== conditionBucket(peer.condition)) {
+          parts.push(String(peer.condition || ''));
+        }
+        if (Math.abs(Math.round(item.windMph || 0) - Math.round(peer.windMph || 0)) >= 3) {
+          parts.push(`${Math.round(peer.windMph || 0)} mph`);
+        }
+        return parts;
+      }
+
+      function hourlyDiffParts(item, peer, tab) {
+        const parts = [];
+        if (tab === 'feelsLike') {
+          if (Math.round(item.feelsLikeF) !== Math.round(peer.feelsLikeF)) parts.push(`Feels ${Math.round(peer.feelsLikeF)}°`);
+          if (Math.round(item.tempF) !== Math.round(peer.tempF)) parts.push(`Actual ${Math.round(peer.tempF)}°`);
+          return parts;
+        }
+        if (tab === 'wind') {
+          if (Math.abs(Math.round(item.windMph || 0) - Math.round(peer.windMph || 0)) >= 2) {
+            parts.push(`${Math.round(peer.windMph || 0)} mph`);
+          }
+          if (peer.windDir && (item.windDir || '') !== peer.windDir) parts.push(String(peer.windDir));
+          if (Number.isFinite(peer.windGustMph) && (!Number.isFinite(item.windGustMph) || Math.abs(Math.round(item.windGustMph) - Math.round(peer.windGustMph)) >= 2)) {
+            parts.push(`Gust ${Math.round(peer.windGustMph)} mph`);
+          }
+          return parts;
+        }
+        if (tab === 'uv') {
+          if (Math.round(item.uvIndex ?? 0) !== Math.round(peer.uvIndex ?? 0)) parts.push(`UV ${Math.round(peer.uvIndex ?? 0)}`);
+          return parts;
+        }
+        if (tab === 'cloud') {
+          if (Number.isFinite(item.cloudCover) && Number.isFinite(peer.cloudCover) && Math.abs(Math.round(item.cloudCover) - Math.round(peer.cloudCover)) >= 5) {
+            parts.push(`${Math.round(peer.cloudCover)}%`);
+          }
+          return parts;
+        }
+        if (Math.round(item.tempF) !== Math.round(peer.tempF)) parts.push(`${Math.round(peer.tempF)}°`);
+        if (Math.abs(Math.round(item.precipChance || 0) - Math.round(peer.precipChance || 0)) >= 5) {
+          parts.push(`${Math.round(peer.precipChance || 0)}%`);
+        }
+        if (conditionBucket(item.condition) !== conditionBucket(peer.condition)) {
+          parts.push(String(peer.condition || ''));
+        }
+        if (Math.abs(Math.round(item.windMph || 0) - Math.round(peer.windMph || 0)) >= 3) {
+          parts.push(`${Math.round(peer.windMph || 0)} mph`);
+        }
+        return parts;
+      }
+
       function alertSeverityRank(sev) {
         const map = { Extreme: 0, Severe: 1, Moderate: 2, Minor: 3, Unknown: 4 };
         return Object.prototype.hasOwnProperty.call(map, sev) ? map[sev] : 4;
@@ -1582,6 +1689,108 @@
           state.alerts = [];
           state.alertsStatus = 'error';
           renderAlerts();
+        }
+      }
+
+      function aqiMeta(aqi) {
+        const v = Number(aqi);
+        if (!Number.isFinite(v)) {
+          return { label: 'Unavailable', color: '#94a3b8', desc: 'Air quality data is unavailable for this location.' };
+        }
+        if (v <= 50) return { label: 'Good', color: '#22c55e', desc: 'Air quality is satisfactory, and air pollution poses little or no risk.' };
+        if (v <= 100) return { label: 'Moderate', color: '#eab308', desc: 'Air quality is acceptable; unusually sensitive individuals may experience minor effects.' };
+        if (v <= 150) return { label: 'Unhealthy for Sensitive Groups', color: '#f97316', desc: 'Members of sensitive groups may experience health effects; the general public is less likely to be affected.' };
+        if (v <= 200) return { label: 'Unhealthy', color: '#ef4444', desc: 'Some members of the general public may experience health effects; sensitive groups may experience more serious effects.' };
+        if (v <= 300) return { label: 'Very Unhealthy', color: '#a855f7', desc: 'Health alert: the risk of health effects is increased for everyone.' };
+        return { label: 'Hazardous', color: '#991b1b', desc: 'Health warning of emergency conditions: everyone is more likely to be affected.' };
+      }
+
+      function normalizeAqiJson(json) {
+        const cur = (json && json.current) || {};
+        const hr = (json && json.hourly) || {};
+        const times = Array.isArray(hr.time) ? hr.time : [];
+        const vals = Array.isArray(hr.us_aqi) ? hr.us_aqi : [];
+        const curTime = cur.time || null;
+        let startIdx = 0;
+        if (curTime && times.length) {
+          const curHourPrefix = String(curTime).slice(0, 13);
+          const idx = times.findIndex((t) => String(t).slice(0, 13) >= curHourPrefix);
+          if (idx >= 0) startIdx = idx;
+        }
+        const hourly = [];
+        for (let i = startIdx; i < times.length && hourly.length < 24; i++) {
+          const v = numOrNull(vals[i]);
+          if (v === null) continue;
+          hourly.push({
+            label: hourly.length === 0 ? 'Now' : formatHourLabel(times[i], i),
+            aqi: Math.round(v)
+          });
+        }
+        return {
+          usAqi: numOrNull(cur.us_aqi),
+          pm25: numOrNull(cur.pm2_5),
+          pm10: numOrNull(cur.pm10),
+          ozone: numOrNull(cur.ozone),
+          no2: numOrNull(cur.nitrogen_dioxide),
+          so2: numOrNull(cur.sulphur_dioxide),
+          co: numOrNull(cur.carbon_monoxide),
+          asOfIso: curTime,
+          hourly
+        };
+      }
+
+      async function fetchAqiJson(lat, lon, signal) {
+        const latStr = lat.toFixed(4);
+        const lonStr = lon.toFixed(4);
+        if (hasSameOriginApi()) {
+          try {
+            return await fetchJsonWithTimeout(`/api/aqi?lat=${latStr}&lon=${lonStr}`, signal, 7000);
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+          }
+        }
+        const directUrl =
+          `https://air-quality-api.open-meteo.com/v1/air-quality` +
+          `?latitude=${latStr}&longitude=${lonStr}` +
+          `&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide` +
+          `&hourly=us_aqi&forecast_days=2&timezone=auto`;
+        return await fetchJsonWithTimeout(directUrl, signal, 8000);
+      }
+
+      // Checked once at load (and on location change), mirroring NWS alerts with no polling or TTL expiry
+      async function loadAqiForLocation(forceRefresh) {
+        const cacheKey = `${state.location.lat.toFixed(3)},${state.location.lon.toFixed(3)}`;
+        if (!forceRefresh) {
+          const cached = aqiCache.get(cacheKey);
+          if (cached) {
+            state.aqiData = cached.data;
+            state.aqiStatus = cached.status;
+            if (state.pane === 'aqi') renderForecast();
+            return;
+          }
+        }
+
+        if (aqiAbortController) aqiAbortController.abort();
+        aqiAbortController = new AbortController();
+        const reqId = ++latestAqiRequestId;
+
+        state.aqiStatus = 'loading';
+        if (state.pane === 'aqi') renderForecast();
+
+        try {
+          const json = await fetchAqiJson(state.location.lat, state.location.lon, aqiAbortController.signal);
+          if (reqId !== latestAqiRequestId) return;
+          const normalized = normalizeAqiJson(json);
+          aqiCache.set(cacheKey, { ts: Date.now(), data: normalized, status: 'ready' });
+          state.aqiData = normalized;
+          state.aqiStatus = 'ready';
+          if (state.pane === 'aqi') renderForecast();
+        } catch (err) {
+          if (reqId !== latestAqiRequestId || (err && err.name === 'AbortError')) return;
+          console.warn('[Skyline Weather] AQI fetch failed:', err);
+          state.aqiData = null;
+          state.aqiStatus = 'error';
+          if (state.pane === 'aqi') renderForecast();
         }
       }
 
@@ -2229,7 +2438,8 @@
       let navPillInitialized = false;
       function syncNavPill(animate) {
         const pill = document.getElementById('nav-pill');
-        const activeBtn = document.getElementById(state.pane === 'hourly' ? 'pane-hourly' : 'pane-10day');
+        const paneId = state.pane === 'hourly' ? 'pane-hourly' : (state.pane === '10day' ? 'pane-10day' : 'pane-aqi');
+        const activeBtn = document.getElementById(paneId);
         if (!pill || !activeBtn) return;
         const shouldAnimate = Boolean(animate && navPillInitialized);
         pill.classList.toggle('nav-pill-animate', shouldAnimate);
@@ -2245,6 +2455,8 @@
       function renderSidebar() {
         document.getElementById('pane-hourly').setAttribute('aria-current', state.pane === 'hourly' ? 'page' : 'false');
         document.getElementById('pane-10day').setAttribute('aria-current', state.pane === '10day' ? 'page' : 'false');
+        const aqiBtn = document.getElementById('pane-aqi');
+        if (aqiBtn) aqiBtn.setAttribute('aria-current', state.pane === 'aqi' ? 'page' : 'false');
         const span = document.querySelector('#pane-10day span');
         if (span) span.textContent = '10 Day';
         syncNavPill(true);
@@ -2287,16 +2499,124 @@
         if (sideBtn) sideBtn.setAttribute('aria-pressed', String(state.compareMode === 'side'));
       }
 
+      function renderAqiView() {
+        const list = document.getElementById('forecast-list');
+        if (!list) return;
+
+        if (state.aqiStatus === 'loading') {
+          list.innerHTML = '<div class="py-12 text-sm ink-muted">Loading air quality…</div>';
+          return;
+        }
+
+        if (state.aqiStatus === 'error' || !state.aqiData) {
+          list.innerHTML = `
+            <div class="py-12 text-sm ink-muted flex items-center gap-2">
+              <span>Air quality data is unavailable.</span>
+              <button type="button" data-aqi-retry="true" class="underline ink-primary font-medium">Retry</button>
+            </div>
+          `;
+          return;
+        }
+
+        const d = state.aqiData;
+        const val = Number.isFinite(d.usAqi) ? Math.round(d.usAqi) : null;
+        const meta = aqiMeta(val);
+        const r = 90;
+        const circ = 2 * Math.PI * r;
+        const frac = val === null ? 0 : Math.min(1, Math.max(0.03, val / 300));
+        const dashOffset = (circ * (1 - frac)).toFixed(2);
+
+        const fmtUg = (v) => Number.isFinite(v) ? `${v < 10 ? v.toFixed(1) : Math.round(v)} µg/m³` : '—';
+        const pollutants = [
+          { name: 'PM2.5', val: fmtUg(d.pm25) },
+          { name: 'PM10', val: fmtUg(d.pm10) },
+          { name: 'Ozone (O₃)', val: fmtUg(d.ozone) },
+          { name: 'NO₂', val: fmtUg(d.no2) },
+          { name: 'SO₂', val: fmtUg(d.so2) },
+          { name: 'CO', val: fmtUg(d.co) }
+        ];
+
+        const hourlyHtml = d.hourly && d.hourly.length
+          ? `
+            <div class="mt-8">
+              <h2 class="font-display ink-primary text-[16px] font-bold mb-3">Next 24 Hours</h2>
+              <div class="flex items-center gap-2 overflow-x-auto pb-2">
+                ${d.hourly.map((h) => {
+                  const hm = aqiMeta(h.aqi);
+                  return `
+                    <div class="aqi-card-soft rounded-xl px-3 py-2.5 flex flex-col items-center gap-1.5 min-w-[64px] shrink-0">
+                      <span class="text-[11.5px] ink-muted font-medium whitespace-nowrap">${escapeHtml(h.label)}</span>
+                      <span class="inline-flex items-center justify-center rounded-full text-[13px] font-bold text-white min-w-[34px] h-[26px] px-2" style="background-color:${hm.color};">${h.aqi}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        list.innerHTML = `
+          <div class="pt-2 pb-6">
+            <div class="flex flex-col sm:flex-row items-center sm:items-center gap-7 sm:gap-10 py-4">
+              <div class="relative w-[212px] h-[212px] shrink-0 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 212 212" aria-hidden="true">
+                  <circle cx="106" cy="106" r="${r}" fill="none" stroke-width="13" class="aqi-ring-track"/>
+                  <circle cx="106" cy="106" r="${r}" fill="none" stroke-width="13" stroke="${meta.color}" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset}"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-5">
+                  <span class="font-display ink-primary text-[54px] font-extrabold leading-none tracking-tight">${val !== null ? val : '—'}</span>
+                  <span class="text-[13.5px] font-bold leading-snug mt-1.5" style="color:${meta.color};">${escapeHtml(meta.label)}</span>
+                  <span class="text-[11px] ink-muted font-medium uppercase tracking-wider mt-1">US AQI</span>
+                </div>
+              </div>
+              <div class="min-w-0 text-center sm:text-left max-w-[440px]">
+                <div class="text-[17px] font-semibold ink-primary leading-snug">${escapeHtml(meta.label)} Air Quality</div>
+                <p class="text-[14px] ink-secondary leading-relaxed mt-2">${escapeHtml(meta.desc)}</p>
+                <div class="text-[12px] ink-muted mt-3">Checked at load · Open-Meteo Air Quality</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
+              ${pollutants.map((p) => `
+                <div class="aqi-card-soft rounded-xl px-4 py-3">
+                  <div class="text-[12px] ink-muted font-medium">${p.name}</div>
+                  <div class="text-[16px] ink-primary font-bold mt-0.5">${p.val}</div>
+                </div>
+              `).join('')}
+            </div>
+            ${hourlyHtml}
+          </div>
+        `;
+      }
+
       function renderForecast() {
+        const isAqi = state.pane === 'aqi';
         const isHourly = state.pane === 'hourly';
-        document.getElementById('forecast-heading').textContent = isHourly
-          ? `${state.data.shortName} Hourly Forecast`
-          : `${state.data.shortName} Daily Forecast`;
+        document.getElementById('forecast-heading').textContent = isAqi
+          ? `${state.data.shortName} Air Quality`
+          : (isHourly ? `${state.data.shortName} Hourly Forecast` : `${state.data.shortName} Daily Forecast`);
         renderForecastMeta();
 
+        const pillBar = document.getElementById('pill-bar');
         const hourlyTabs = document.getElementById('hourly-metric-tabs');
         const compareDivider = document.getElementById('compare-divider');
         const dayHeading = document.getElementById('day-heading');
+        const tableHeader = document.getElementById('table-header');
+        const forecastList = document.getElementById('forecast-list');
+
+        if (isAqi) {
+          if (pillBar) pillBar.classList.add('hidden');
+          if (dayHeading) dayHeading.classList.add('hidden');
+          if (tableHeader) tableHeader.classList.add('hidden');
+          if (forecastList) forecastList.classList.remove('divide-y', 'hairline');
+          renderAqiView();
+          return;
+        }
+
+        if (pillBar) pillBar.classList.remove('hidden');
+        if (tableHeader) tableHeader.classList.remove('hidden');
+        if (forecastList) forecastList.classList.add('divide-y', 'hairline');
+
         if (isHourly) {
           if (hourlyTabs) hourlyTabs.classList.remove('hidden');
           if (compareDivider) compareDivider.classList.remove('hidden');
@@ -2309,7 +2629,7 @@
           dayHeading.classList.add('hidden');
         }
 
-        ['overview', 'feelsLike', 'wind', 'uv'].forEach((t) => {
+        ['overview', 'feelsLike', 'wind', 'uv', 'cloud'].forEach((t) => {
           const btn = document.getElementById(`tab-${t}`);
           if (btn) btn.setAttribute('aria-selected', String(state.tab === t));
         });
@@ -2361,6 +2681,14 @@
               <span>Time</span>
               <span>Sky Condition</span>
               <span>Wind &amp; Gust</span>
+            </div>
+          `;
+        } else if (state.tab === 'cloud') {
+          header.innerHTML = `
+            <div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3">
+              <span>Time</span>
+              <span>Sky Condition</span>
+              <span>Cloud Cover</span>
             </div>
           `;
         } else {
@@ -2458,7 +2786,7 @@
             return Math.max(0, Math.min(1, (temp - globalMin) / globalSpan));
           };
 
-          const compareReady = state.compareMode !== 'off' && state.compareStatus === 'ready' && state.compareData && Array.isArray(state.compareData.daily);
+          const compareReady = state.compareMode !== 'off' && state.compareStatus === 'ready' && state.compareData && state.compareData.source !== state.data.source && Array.isArray(state.compareData.daily);
           const otherDays = compareReady ? state.compareData.daily : null;
           const otherLbl = otherSourceShortLabel();
 
@@ -2483,17 +2811,16 @@
                 const peer = matchDailyItem(item, idx, otherDays);
                 if (peer) {
                   const agr = scoreDailyAgreement(item, peer);
-                  const peerPrecip = Math.round(peer.precipChance || 0);
-                  const tip = `${agr.label} (${agr.score}%) · ${otherLbl}: ${Math.round(peer.lowF)}°–${Math.round(peer.highF)}°, ${peerPrecip}% ${peer.condition}`;
+                  const diffs = dailyDiffParts(item, peer);
+                  const tip = diffs.length ? `${agr.score}% · ${otherLbl}: ${diffs.join(' · ')}` : `${agr.score}% · ${otherLbl}`;
                   dotHtml = `<span class="compare-dot ${agr.dotClass} ml-1.5" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"></span>`;
                   if (state.compareMode === 'side') {
+                    const diffHtml = diffs.length ? `<span>${diffs.map(escapeHtml).join(' · ')}</span>` : '';
                     sideStripHtml = `
-                      <div class="compare-side-strip flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1.5 mb-2 text-[12px] ink-secondary">
+                      <div class="compare-side-strip flex flex-wrap items-center gap-x-2.5 gap-y-1 px-2.5 py-1.5 mb-2 text-[12px] ink-secondary">
                         <span class="inline-flex items-center gap-1.5 font-semibold ink-primary">${dotHtml.replace(' ml-1.5', '')}${escapeHtml(otherLbl)}</span>
-                        <span>${Math.round(peer.lowF)}° / ${Math.round(peer.highF)}°</span>
-                        <span>${peerPrecip > 0 ? `${peerPrecip}% ` : ''}${escapeHtml(peer.condition)}</span>
-                        <span class="ink-muted">${Math.round(peer.windMph || 0)} mph ${escapeHtml(peer.windDir || '')}</span>
-                        <span class="ink-muted ml-auto">${agr.score}% match</span>
+                        ${diffHtml}
+                        <span class="ink-muted ml-auto">${agr.score}%</span>
                       </div>`;
                   }
                 }
@@ -2558,7 +2885,7 @@
         const tempSpan = Math.max(4, maxTemp - minTemp);
         const maxWind = Math.max(12, ...hourOnly.map((x) => x.windMph || 0));
 
-        const compareHourlyReady = state.compareMode !== 'off' && state.compareStatus === 'ready' && state.compareData && Array.isArray(state.compareData.hourly);
+        const compareHourlyReady = state.compareMode !== 'off' && state.compareStatus === 'ready' && state.compareData && state.compareData.source !== state.data.source && Array.isArray(state.compareData.hourly);
         const otherHours = compareHourlyReady ? state.compareData.hourly.filter((x) => x.kind === 'hour') : null;
         const otherHourlyLbl = otherSourceShortLabel();
 
@@ -2593,23 +2920,16 @@
               const peer = matchHourlyItem(item, otherHours);
               if (peer) {
                 const agr = scoreHourlyAgreement(item, peer);
-                const peerPrecip = Math.round(peer.precipChance || 0);
-                const tip = `${agr.label} (${agr.score}%) · ${otherHourlyLbl}: ${Math.round(peer.tempF)}°, ${peerPrecip}% ${peer.condition}, ${Math.round(peer.windMph || 0)} mph`;
+                const diffs = hourlyDiffParts(item, peer, state.tab);
+                const tip = diffs.length ? `${agr.score}% · ${otherHourlyLbl}: ${diffs.join(' · ')}` : `${agr.score}% · ${otherHourlyLbl}`;
                 hourDotHtml = `<span class="compare-dot ${agr.dotClass} ml-1.5" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"></span>`;
                 if (state.compareMode === 'side') {
-                  const tabDetail =
-                    state.tab === 'feelsLike'
-                      ? `Feels ${Math.round(peer.feelsLikeF)}° (Actual ${Math.round(peer.tempF)}°)`
-                      : state.tab === 'wind'
-                        ? `${Math.round(peer.windMph || 0)} mph ${escapeHtml(peer.windDir || '')}${Number.isFinite(peer.windGustMph) ? ` · Gust ${Math.round(peer.windGustMph)} mph` : ''}`
-                        : state.tab === 'uv'
-                          ? `UV ${Math.round(peer.uvIndex ?? 0)}`
-                          : `${Math.round(peer.tempF)}° · ${peerPrecip > 0 ? `${peerPrecip}% ` : ''}${escapeHtml(peer.condition)} · ${Math.round(peer.windMph || 0)} mph`;
+                  const diffHtml = diffs.length ? `<span>${diffs.map(escapeHtml).join(' · ')}</span>` : '';
                   hourSideHtml = `
-                    <div class="compare-side-strip flex flex-wrap items-center gap-x-3 gap-y-1 px-2.5 py-1.5 mb-2 text-[12px] ink-secondary">
+                    <div class="compare-side-strip flex flex-wrap items-center gap-x-2.5 gap-y-1 px-2.5 py-1.5 mb-2 text-[12px] ink-secondary">
                       <span class="inline-flex items-center gap-1.5 font-semibold ink-primary">${hourDotHtml.replace(' ml-1.5', '')}${escapeHtml(otherHourlyLbl)}</span>
-                      <span>${tabDetail}</span>
-                      <span class="ink-muted ml-auto">${agr.score}% match</span>
+                      ${diffHtml}
+                      <span class="ink-muted ml-auto">${agr.score}%</span>
                     </div>`;
                 }
               }
@@ -2712,6 +3032,25 @@
               );
             }
 
+            if (state.tab === 'cloud') {
+              const hasCloud = Number.isFinite(item.cloudCover);
+              const cc = hasCloud ? Math.max(0, Math.min(100, Math.round(item.cloudCover))) : null;
+              const fillColor = cc === null ? '#94a3b8' : (cc <= 25 ? '#60a5fa' : (cc <= 55 ? '#7c98b6' : (cc <= 80 ? '#64748b' : '#475569')));
+              return (
+                dayDividerHtml +
+                `<div><div class="grid grid-cols-[64px_170px_1fr] sm:grid-cols-[80px_minmax(280px,330px)_1fr] items-center gap-3 py-3 text-[15px]">
+                  ${timeCell}
+                  ${skyConditionCell(item)}
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${hasCloud
+                      ? `<div class="h-[8px] rounded-full temp-bar-track flex-1 max-w-[260px] overflow-hidden"><div class="h-full rounded-full" style="width:${cc}%;background-color:${fillColor};"></div></div><span class="ink-primary font-semibold text-[14px] w-10 shrink-0">${cc}%</span>`
+                      : '<span class="ink-muted text-sm">—</span>'
+                    }
+                  </div>
+                </div>${hourSideHtml}</div>`
+              );
+            }
+
             const uv = Math.round(item.uvIndex ?? 0);
             const circle = uvCircleStyle(uv);
             const uvTrackPct = uv === 0 ? 0 : Math.min(64, 8 + uv * 6);
@@ -2754,8 +3093,9 @@
             input.value = '';
             input.blur();
             loadWeatherForActiveSource();
-            if (state.compareMode !== 'off') loadCompareSource();
+            if (state.compareMode !== 'off' && state.pane !== 'aqi') loadCompareSource();
             loadAlertsForLocation();
+            loadAqiForLocation();
             return;
           }
         }
@@ -2775,8 +3115,9 @@
             input.placeholder = 'Search a place, forecast, or zip';
             input.blur();
             loadWeatherForActiveSource();
-            if (state.compareMode !== 'off') loadCompareSource();
+            if (state.compareMode !== 'off' && state.pane !== 'aqi') loadCompareSource();
             loadAlertsForLocation();
+            loadAqiForLocation();
           } else {
             input.placeholder = 'Not found — try another city or zip';
             input.value = '';
@@ -2810,14 +3151,17 @@
           } else {
             renderHeader();
           }
-          loadWeatherForActiveSource();
-          if (state.compareMode !== 'off') loadCompareSource();
+          if (nextPane !== 'aqi' || sourceChanged) {
+            loadWeatherForActiveSource();
+          }
+          if (state.compareMode !== 'off' && nextPane !== 'aqi') loadCompareSource();
         }
 
         document.getElementById('src-weathercom').addEventListener('click', () => navigateRoute('weather.com', state.pane, true));
         document.getElementById('src-msn').addEventListener('click', () => navigateRoute('msn', state.pane, true));
         document.getElementById('pane-hourly').addEventListener('click', () => navigateRoute(state.source, 'hourly', true));
         document.getElementById('pane-10day').addEventListener('click', () => navigateRoute(state.source, '10day', true));
+        document.getElementById('pane-aqi').addEventListener('click', () => navigateRoute(state.source, 'aqi', true));
 
         window.addEventListener('popstate', () => {
           const nextRoute = routeFromPathname(window.location.pathname, state.source);
@@ -2826,7 +3170,7 @@
           }
         });
 
-        ['overview', 'feelsLike', 'wind', 'uv'].forEach((tabId) => {
+        ['overview', 'feelsLike', 'wind', 'uv', 'cloud'].forEach((tabId) => {
           document.getElementById(`tab-${tabId}`).addEventListener('click', () => {
             if (state.tab === tabId) return;
             state.tab = tabId;
@@ -2862,6 +3206,10 @@
         document.getElementById('location-search-form').addEventListener('submit', handleLocationSearch);
 
         document.getElementById('forecast-list').addEventListener('click', (e) => {
+          if (e.target.closest('[data-aqi-retry]')) {
+            loadAqiForLocation(true);
+            return;
+          }
           const btn = e.target.closest('[data-day-idx]');
           if (!btn) return;
           const idx = parseInt(btn.getAttribute('data-day-idx'), 10);
@@ -2914,6 +3262,7 @@
       renderAll();
       loadWeatherForActiveSource();
       loadAlertsForLocation();
+      loadAqiForLocation();
     })();
   </script>
 </body>
