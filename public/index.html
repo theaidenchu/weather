@@ -576,6 +576,9 @@
     body[data-sky="clear-night"] .text-\[\#0284c7\] {
       color: #0369a1;
     }
+    body[data-sky="clear-night"] .wx-icon {
+      filter: brightness(0.84) contrast(1.24) saturate(1.18) drop-shadow(0 0.5px 1px rgba(15, 23, 42, 0.22));
+    }
   </style>
 </head>
 <body data-sky="cloudy">
@@ -2212,7 +2215,7 @@
         const padded = String(code).padStart(2, '0');
         const fallbackKey = TWC_CODE_TO_ICON[code] || resolveIconKey(condition, isDaytime, precipChance, iconCode);
         const svgInner = WEATHER_ICON_PATHS[fallbackKey] || WEATHER_ICON_PATHS.cloudy;
-        return `<img src="https://s.w-x.co/wx-next-dev/${padded}.png" alt="" width="28" height="28" class="w-7 h-7 object-contain shrink-0 block" loading="lazy" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 24 24&quot; class=&quot;w-7 h-7 shrink-0 block&quot; aria-hidden=&quot;true&quot;>${svgInner.replace(/"/g, '&quot;')}</svg>'" />`;
+        return `<img src="https://s.w-x.co/wx-next-dev/${padded}.png" alt="" width="28" height="28" class="wx-icon w-7 h-7 object-contain shrink-0 block" loading="lazy" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 24 24&quot; class=&quot;wx-icon w-7 h-7 shrink-0 block&quot; aria-hidden=&quot;true&quot;>${svgInner.replace(/"/g, '&quot;')}</svg>'" />`;
       }
 
       function sunEventSvg(kind) {
