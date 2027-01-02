@@ -2366,11 +2366,14 @@
               const feelsVal = Math.round(item.feelsLikeF);
               const actualVal = Math.round(item.tempF);
               const diff = actualVal - feelsVal;
+              const absDiff = Math.abs(diff);
               const fracOf = (val) => Math.max(0, Math.min(1, (val - minTemp) / tempSpan));
-              // Strict linear horizontal scale: lower temp is always left, higher temp is always right
-              const posExpr = (frac) => `calc(24px + (100% - 52px) * ${(0.14 + frac * 0.86).toFixed(4)})`;
+              // Linear horizontal scale with balanced headroom on both edges so secondary pills never clip
+              const posExpr = (frac) => `calc(24px + (100% - 48px) * ${(0.12 + frac * 0.76).toFixed(4)})`;
               const feelsPos = posExpr(fracOf(feelsVal));
               const rawActualPos = posExpr(fracOf(actualVal));
+              // Proportional minimum center-to-center spacing: 46px pill width + 7px visible edge gap per 1°F
+              const minSepPx = 46 + absDiff * 7;
 
               let actualPillHtml = '';
               let trackEndPos = feelsPos;
@@ -2378,11 +2381,12 @@
 
               if (diff > 0) {
                 // Actual temp is warmer than feels like -> always strictly to the RIGHT of feels pill
-                const actualPos = `min(calc(100% - 24px), max(${rawActualPos}, calc(${feelsPos} + 50px)))`;
+                const actualPos = `min(calc(100% - 24px), max(${rawActualPos}, calc(${feelsPos} + ${minSepPx}px)))`;
+                bridgeHtml = `<div class="dotted-track-teal absolute top-1/2 -translate-y-1/2 pointer-events-none opacity-45" style="left:calc(${feelsPos} + 26px);right:calc(100% - ${actualPos} + 26px);"></div>`;
                 actualPillHtml = `<span class="actual-temp-pill absolute top-1/2 z-10 inline-flex items-center justify-center rounded-full min-w-[46px] px-3 py-1.5 text-[14px] font-semibold" style="left:${actualPos};transform:translate(-50%,-50%);" title="Actual temperature: ${actualVal}° (Feels like: ${feelsVal}°)">${actualVal}°</span>`;
               } else if (diff < 0) {
                 // Actual temp is cooler than feels like -> always strictly to the LEFT of feels pill
-                const actualPos = `max(24px, min(${rawActualPos}, calc(${feelsPos} - 50px)))`;
+                const actualPos = `max(24px, min(${rawActualPos}, calc(${feelsPos} - ${minSepPx}px)))`;
                 trackEndPos = actualPos;
                 bridgeHtml = `<div class="dotted-track-teal absolute top-1/2 -translate-y-1/2 pointer-events-none opacity-45" style="left:calc(${actualPos} + 26px);right:calc(100% - ${feelsPos} + 26px);"></div>`;
                 actualPillHtml = `<span class="actual-temp-pill absolute top-1/2 z-10 inline-flex items-center justify-center rounded-full min-w-[46px] px-3 py-1.5 text-[14px] font-semibold" style="left:${actualPos};transform:translate(-50%,-50%);" title="Actual temperature: ${actualVal}° (Feels like: ${feelsVal}°)">${actualVal}°</span>`;
