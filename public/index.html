@@ -84,12 +84,6 @@
         radial-gradient(ellipse 90% 46% at 60% 100%, rgba(247, 198, 174, 0.20) 0%, transparent 70%),
         linear-gradient(180deg, #fcf3f0 0%, #fdfafc 52%, #fcf5f2 100%);
     }
-    body[data-sky="clear-night"] #sky-backdrop {
-      background:
-        radial-gradient(ellipse 70% 46% at 84% 8%, rgba(99, 134, 202, 0.30) 0%, transparent 62%),
-        radial-gradient(ellipse 85% 44% at 24% 100%, rgba(71, 102, 158, 0.28) 0%, transparent 68%),
-        linear-gradient(180deg, #141d2e 0%, #1c2940 54%, #233450 100%);
-    }
     body[data-sky="partly-cloudy"] #sky-backdrop {
       background:
         radial-gradient(ellipse 72% 46% at 84% 6%, rgba(140, 196, 250, 0.21) 0%, transparent 60%),
@@ -127,9 +121,9 @@
     }
     body[data-sky="storm"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(68, 86, 128, 0.46) 0%, transparent 64%),
-        radial-gradient(ellipse 90% 46% at 75% 100%, rgba(84, 102, 144, 0.34) 0%, transparent 68%),
-        linear-gradient(180deg, #1d2738 0%, #29364c 52%, #233045 100%);
+        radial-gradient(ellipse 88% 50% at 50% 0%, rgba(68, 88, 124, 0.26) 0%, transparent 66%),
+        radial-gradient(ellipse 92% 50% at 75% 100%, rgba(84, 104, 140, 0.20) 0%, transparent 70%),
+        linear-gradient(180deg, #dce3ee 0%, #eef2f7 54%, #e2e8f1 100%);
     }
     body[data-sky="snow"] #sky-backdrop {
       background:
@@ -174,8 +168,8 @@
       background-size: 76px 76px, 440px 440px;
     }
     body[data-sky="storm"] #condition-layer {
-      opacity: 0.48;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg stroke='%23cbd5e1' stroke-width='1.05' stroke-linecap='round' opacity='0.32'%3E%3Cline x1='14' y1='4' x2='5' y2='28'/%3E%3Cline x1='40' y1='14' x2='31' y2='38'/%3E%3Cline x1='64' y1='8' x2='55' y2='32'/%3E%3Cline x1='24' y1='42' x2='15' y2='66'/%3E%3Cline x1='52' y1='44' x2='43' y2='68'/%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.44;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg stroke='%23334e6e' stroke-width='1.05' stroke-linecap='round' opacity='0.38'%3E%3Cline x1='14' y1='4' x2='5' y2='28'/%3E%3Cline x1='40' y1='14' x2='31' y2='38'/%3E%3Cline x1='64' y1='8' x2='55' y2='32'/%3E%3Cline x1='24' y1='42' x2='15' y2='66'/%3E%3Cline x1='52' y1='44' x2='43' y2='68'/%3E%3C/g%3E%3C/svg%3E");
     }
     body[data-sky="snow"] #condition-layer {
       opacity: 0.54;
@@ -190,6 +184,7 @@
     body[data-sky="light-rain"] main::before,
     body[data-sky="rain"] main::before,
     body[data-sky="heavy-rain"] main::before,
+    body[data-sky="storm"] main::before,
     body[data-sky="snow"] main::before {
       content: "";
       position: absolute;
@@ -205,53 +200,7 @@
       mask-image: linear-gradient(to right, transparent 0%, black 6%, black 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 3%, black 96%, transparent 100%);
       mask-composite: intersect;
     }
-    body[data-sky="storm"] main::before {
-      content: "";
-      position: absolute;
-      inset: -18px -40px -28px -32px;
-      z-index: -1;
-      pointer-events: none;
-      border-radius: 36px;
-      background: radial-gradient(ellipse 92% 96% at 50% 45%, rgba(29, 39, 56, 0.72) 0%, rgba(35, 48, 69, 0.48) 58%, rgba(35, 48, 69, 0) 100%);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 3%, black 96%, transparent 100%);
-      -webkit-mask-composite: source-in;
-      mask-image: linear-gradient(to right, transparent 0%, black 6%, black 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 3%, black 96%, transparent 100%);
-      mask-composite: intersect;
-    }
-
-    /* Dark sky tone overrides (clear-night / storm) */
-    body[data-sky-tone="dark"] {
-      color: #f1f5f9;
-    }
-    body[data-sky-tone="dark"] .ink-primary { color: #f8fafc; }
-    body[data-sky-tone="dark"] .ink-secondary { color: #cbd5e1; }
-    body[data-sky-tone="dark"] .ink-muted { color: #94a3b8; }
-    body[data-sky-tone="dark"] .hairline { border-color: rgba(255, 255, 255, 0.10); }
-    body[data-sky-tone="dark"] .pill-tab[aria-selected="true"] {
-      background-color: #f8fafc;
-      color: #0f172a;
-    }
-    body[data-sky-tone="dark"] .pill-tab[aria-selected="false"] {
-      background-color: rgba(255, 255, 255, 0.10);
-      color: #e2e8f0;
-    }
-    body[data-sky-tone="dark"] .pill-tab[aria-selected="false"]:hover {
-      background-color: rgba(255, 255, 255, 0.16);
-    }
-    body[data-sky-tone="dark"] .nav-item[aria-current="false"] {
-      color: #cbd5e1;
-    }
-    body[data-sky-tone="dark"] .nav-item[aria-current="false"]:hover {
-      background-color: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
-    }
-    body[data-sky-tone="dark"] .src-active { color: #ffffff; }
-    body[data-sky-tone="dark"] .src-inactive { color: #94a3b8; }
-    body[data-sky-tone="dark"] .src-inactive:hover { color: #f8fafc; }
-
-    /* Light tone defaults */
+    /* Light theme defaults */
     .font-display {
       font-family: var(--font-display);
       letter-spacing: -0.02em;
@@ -268,20 +217,6 @@
     .search-pill:focus-within {
       background-color: rgba(255, 255, 255, 0.94);
       border-color: rgba(37, 99, 235, 0.45);
-    }
-    body[data-sky-tone="dark"] .search-pill {
-      background-color: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-    body[data-sky-tone="dark"] .search-pill:focus-within {
-      background-color: rgba(255, 255, 255, 0.14);
-      border-color: rgba(147, 197, 253, 0.5);
-    }
-    body[data-sky-tone="dark"] .search-pill input {
-      color: #f8fafc;
-    }
-    body[data-sky-tone="dark"] .search-pill input::placeholder {
-      color: #94a3b8;
     }
     .ink-primary { color: #18191b; }
     .ink-secondary { color: #3f444c; }
@@ -372,19 +307,6 @@
       color: #254db8;
       font-weight: 600;
     }
-    body[data-sky-tone="dark"] .compare-subpill {
-      border-color: rgba(255, 255, 255, 0.16);
-      color: #cbd5e1;
-    }
-    body[data-sky-tone="dark"] .compare-subpill:hover {
-      background-color: rgba(255, 255, 255, 0.10);
-      color: #ffffff;
-    }
-    body[data-sky-tone="dark"] .compare-subpill[aria-pressed="true"] {
-      background-color: rgba(96, 165, 250, 0.22);
-      border-color: rgba(147, 197, 253, 0.45);
-      color: #e0f2fe;
-    }
     .compare-dot {
       display: inline-block;
       width: 8px;
@@ -400,28 +322,15 @@
       background-color: rgba(15, 23, 42, 0.032);
       border-radius: 7px;
     }
-    body[data-sky-tone="dark"] .compare-side-strip {
-      background-color: rgba(255, 255, 255, 0.055);
-    }
     #compare-divider {
       background-color: rgba(15, 23, 42, 0.14);
-    }
-    body[data-sky-tone="dark"] #compare-divider {
-      background-color: rgba(255, 255, 255, 0.18);
     }
     .aqi-ring-track {
       stroke: rgba(15, 23, 42, 0.08);
     }
-    body[data-sky-tone="dark"] .aqi-ring-track {
-      stroke: rgba(255, 255, 255, 0.12);
-    }
     .aqi-card-soft {
       background-color: rgba(15, 23, 42, 0.03);
       border: 1px solid rgba(15, 23, 42, 0.08);
-    }
-    body[data-sky-tone="dark"] .aqi-card-soft {
-      background-color: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.11);
     }
 
     /* Top-right source text indicator — zero white box */
@@ -500,19 +409,8 @@
       background-color: rgba(94, 168, 171, 0.22);
       color: rgba(45, 84, 87, 0.88);
     }
-    body[data-sky-tone="dark"] .actual-temp-pill {
-      background-color: rgba(94, 168, 171, 0.07);
-      color: rgba(203, 232, 234, 0.26);
-    }
-    body[data-sky-tone="dark"] .actual-temp-pill:hover {
-      background-color: rgba(94, 168, 171, 0.20);
-      color: rgba(235, 248, 249, 0.85);
-    }
     .temp-bar-track {
       background-color: rgba(15, 23, 42, 0.08);
-    }
-    body[data-sky-tone="dark"] .temp-bar-track {
-      background-color: rgba(255, 255, 255, 0.14);
     }
 
     /* NWS Weather Alerts box (bottom-left sidebar pane) */
@@ -525,41 +423,21 @@
       overflow: hidden;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    body[data-sky-tone="dark"] .alerts-card {
-      border-color: rgba(255, 255, 255, 0.12);
-      background-color: rgba(15, 23, 42, 0.42);
-    }
     .alerts-card--extreme {
       border-color: rgba(185, 28, 28, 0.38);
       background-color: rgba(254, 242, 242, 0.86);
-    }
-    body[data-sky-tone="dark"] .alerts-card--extreme {
-      border-color: rgba(248, 113, 113, 0.42);
-      background-color: rgba(127, 29, 29, 0.34);
     }
     .alerts-card--severe {
       border-color: rgba(194, 65, 12, 0.36);
       background-color: rgba(255, 247, 237, 0.88);
     }
-    body[data-sky-tone="dark"] .alerts-card--severe {
-      border-color: rgba(251, 146, 60, 0.40);
-      background-color: rgba(124, 45, 18, 0.32);
-    }
     .alerts-card--moderate {
       border-color: rgba(180, 83, 9, 0.34);
       background-color: rgba(254, 252, 232, 0.90);
     }
-    body[data-sky-tone="dark"] .alerts-card--moderate {
-      border-color: rgba(250, 204, 21, 0.36);
-      background-color: rgba(113, 63, 18, 0.30);
-    }
     .alerts-card--minor {
       border-color: rgba(29, 78, 216, 0.28);
       background-color: rgba(239, 246, 255, 0.86);
-    }
-    body[data-sky-tone="dark"] .alerts-card--minor {
-      border-color: rgba(96, 165, 250, 0.36);
-      background-color: rgba(30, 58, 138, 0.32);
     }
     .alert-row {
       width: 100%;
@@ -570,9 +448,6 @@
     }
     .alert-row:hover {
       background-color: rgba(15, 23, 42, 0.05);
-    }
-    body[data-sky-tone="dark"] .alert-row:hover {
-      background-color: rgba(255, 255, 255, 0.07);
     }
     .alert-modal-backdrop {
       position: fixed;
@@ -598,15 +473,9 @@
       box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
       padding: 20px 22px;
     }
-    body[data-sky-tone="dark"] .alert-modal {
-      border-color: rgba(255, 255, 255, 0.14);
-      background-color: #1b263b;
-      color: #f8fafc;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
-    }
   </style>
 </head>
-<body data-sky="cloudy" data-sky-tone="light">
+<body data-sky="cloudy">
   <div id="sky-backdrop" aria-hidden="true"></div>
   <div id="condition-layer" aria-hidden="true"></div>
   <div id="grain-layer" aria-hidden="true"></div>
@@ -1982,7 +1851,6 @@
 
       function resolveSkyTheme() {
         const cond = String(state.data.currentCondition || '').toLowerCase();
-        const isDay = state.data.isDaytime !== false;
         const hr = state.data.localHour ?? 12;
 
         if (cond.includes('thunder') || cond.includes('storm') || cond.includes('lightning')) return 'storm';
@@ -1991,7 +1859,6 @@
         if (cond.includes('rain') || cond.includes('shower')) return 'rain';
         if (cond.includes('snow') || cond.includes('sleet') || cond.includes('flurr')) return 'snow';
         if (cond.includes('fog') || cond.includes('mist') || cond.includes('haze')) return 'fog';
-        if (!isDay || hr < 5 || hr >= 20) return 'clear-night';
         if (cond.includes('overcast') || cond.includes('mostly cloudy') || cond === 'cloudy') return 'cloudy';
         if (cond.includes('partly') || cond.includes('cloud')) return 'partly-cloudy';
         if (hr >= 5 && hr <= 7) return 'clear-dawn';
@@ -2256,16 +2123,15 @@
       }
 
       function alertSeverityStyle(severity) {
-        const isDark = document.body.getAttribute('data-sky-tone') === 'dark';
         switch (severity) {
           case 'Extreme':
-            return { card: 'alerts-card--extreme', accent: '#dc2626', text: isDark ? '#fecaca' : '#991b1b', badge: isDark ? 'rgba(220,38,38,0.32)' : 'rgba(220,38,38,0.12)', label: 'Extreme' };
+            return { card: 'alerts-card--extreme', accent: '#dc2626', text: '#991b1b', badge: 'rgba(220,38,38,0.12)', label: 'Extreme' };
           case 'Severe':
-            return { card: 'alerts-card--severe', accent: '#ea580c', text: isDark ? '#fed7aa' : '#9a3412', badge: isDark ? 'rgba(234,88,12,0.32)' : 'rgba(234,88,12,0.13)', label: 'Severe' };
+            return { card: 'alerts-card--severe', accent: '#ea580c', text: '#9a3412', badge: 'rgba(234,88,12,0.13)', label: 'Severe' };
           case 'Moderate':
-            return { card: 'alerts-card--moderate', accent: '#d97706', text: isDark ? '#fde68a' : '#92400e', badge: isDark ? 'rgba(217,119,6,0.30)' : 'rgba(217,119,6,0.14)', label: 'Advisory' };
+            return { card: 'alerts-card--moderate', accent: '#d97706', text: '#92400e', badge: 'rgba(217,119,6,0.14)', label: 'Advisory' };
           default:
-            return { card: 'alerts-card--minor', accent: '#2563eb', text: isDark ? '#bfdbfe' : '#1e40af', badge: isDark ? 'rgba(37,99,235,0.30)' : 'rgba(37,99,235,0.12)', label: 'Alert' };
+            return { card: 'alerts-card--minor', accent: '#2563eb', text: '#1e40af', badge: 'rgba(37,99,235,0.12)', label: 'Alert' };
         }
       }
 
@@ -2420,8 +2286,6 @@
       function applySkyTheme() {
         const theme = resolveSkyTheme();
         document.body.setAttribute('data-sky', theme);
-        const isDark = theme === 'clear-night' || theme === 'storm';
-        document.body.setAttribute('data-sky-tone', isDark ? 'dark' : 'light');
       }
 
       function renderHeader() {
@@ -2468,8 +2332,7 @@
         if (!metaEl) return;
         const clockLabel = PAGE_LOAD_CLOCK_LABEL;
         if (state.liveError) {
-          const errColor = document.body.getAttribute('data-sky-tone') === 'dark' ? '#f87171' : '#dc2626';
-          const nextHtml = `${escapeHtml(state.data.fullName)} · ${escapeHtml(clockLabel)} · <span style="color:${errColor};font-weight:600;">Offline fallback (${escapeHtml(state.liveError)})</span>`;
+          const nextHtml = `${escapeHtml(state.data.fullName)} · ${escapeHtml(clockLabel)} · <span style="color:#dc2626;font-weight:600;">Offline fallback (${escapeHtml(state.liveError)})</span>`;
           if (metaEl.innerHTML !== nextHtml) metaEl.innerHTML = nextHtml;
         } else {
           const nextText = `${state.data.fullName} · ${clockLabel}`;
