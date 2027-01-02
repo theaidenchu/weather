@@ -493,92 +493,6 @@
       box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
       padding: 20px 22px;
     }
-
-    /* Nighttime contrast boost — darken muted grays, borders, pills & tracks over the deeper twilight backdrop */
-    body[data-sky="clear-night"] .ink-primary { color: #0d1117; }
-    body[data-sky="clear-night"] .ink-secondary { color: #242a34; }
-    body[data-sky="clear-night"] .ink-muted { color: #3b4352; }
-    body[data-sky="clear-night"] .hairline,
-    body[data-sky="clear-night"] .divide-y.hairline > :not([hidden]) ~ :not([hidden]) {
-      border-color: rgba(15, 23, 42, 0.17);
-    }
-    body[data-sky="clear-night"] .search-pill {
-      background-color: rgba(255, 255, 255, 0.72);
-      border-color: rgba(15, 23, 42, 0.22);
-    }
-    body[data-sky="clear-night"] .search-pill:hover {
-      background-color: rgba(255, 255, 255, 0.86);
-      border-color: rgba(15, 23, 42, 0.30);
-    }
-    body[data-sky="clear-night"] .placeholder\:text-slate-500::placeholder {
-      color: #475266;
-    }
-    body[data-sky="clear-night"] .src-active { color: #0d1117; }
-    body[data-sky="clear-night"] .src-inactive { color: #3b4352; }
-    body[data-sky="clear-night"] .src-inactive:hover { color: #0d1117; }
-    body[data-sky="clear-night"] .nav-item[aria-current="false"] { color: #161b22; }
-    body[data-sky="clear-night"] .nav-item[aria-current="false"]:hover {
-      background-color: rgba(15, 23, 42, 0.10);
-    }
-    body[data-sky="clear-night"] .pill-tab[aria-selected="false"] {
-      background-color: rgba(15, 23, 42, 0.10);
-      color: #111827;
-    }
-    body[data-sky="clear-night"] .pill-tab[aria-selected="false"]:hover {
-      background-color: rgba(15, 23, 42, 0.16);
-    }
-    body[data-sky="clear-night"] .compare-subpill {
-      border-color: rgba(15, 23, 42, 0.26);
-      color: #242a34;
-    }
-    body[data-sky="clear-night"] .compare-subpill:hover {
-      background-color: rgba(15, 23, 42, 0.11);
-      color: #0d1117;
-    }
-    body[data-sky="clear-night"] .compare-subpill[aria-pressed="true"] {
-      background-color: rgba(37, 77, 184, 0.18);
-      border-color: rgba(37, 77, 184, 0.48);
-      color: #1d3f9c;
-    }
-    body[data-sky="clear-night"] #compare-divider {
-      background-color: rgba(15, 23, 42, 0.26);
-    }
-    body[data-sky="clear-night"] .compare-side-strip {
-      background-color: rgba(15, 23, 42, 0.075);
-    }
-    body[data-sky="clear-night"] .temp-bar-track {
-      background-color: rgba(15, 23, 42, 0.16);
-    }
-    body[data-sky="clear-night"] .aqi-ring-track {
-      stroke: rgba(15, 23, 42, 0.16);
-    }
-    body[data-sky="clear-night"] .aqi-card-soft {
-      background-color: rgba(255, 255, 255, 0.42);
-      border-color: rgba(15, 23, 42, 0.15);
-    }
-    body[data-sky="clear-night"] .dotted-track-teal {
-      background-image: radial-gradient(circle, #3a868a 1.1px, transparent 1.2px);
-    }
-    body[data-sky="clear-night"] .dotted-track-blue {
-      background-image: radial-gradient(circle, #3d6ed6 1.1px, transparent 1.2px);
-    }
-    body[data-sky="clear-night"] .dotted-track-uv {
-      background-image: radial-gradient(circle, #c97b59 1.1px, transparent 1.2px);
-    }
-    body[data-sky="clear-night"] .actual-temp-pill {
-      background-color: rgba(45, 118, 122, 0.16);
-      color: rgba(23, 66, 70, 0.72);
-    }
-    body[data-sky="clear-night"] .actual-temp-pill:hover {
-      background-color: rgba(45, 118, 122, 0.28);
-      color: #11363a;
-    }
-    body[data-sky="clear-night"] .text-\[\#0284c7\] {
-      color: #0369a1;
-    }
-    body[data-sky="clear-night"] .wx-icon {
-      filter: brightness(0.84) contrast(1.24) saturate(1.18) drop-shadow(0 0.5px 1px rgba(15, 23, 42, 0.22));
-    }
   </style>
 </head>
 <body data-sky="cloudy">
@@ -2215,7 +2129,7 @@
         const padded = String(code).padStart(2, '0');
         const fallbackKey = TWC_CODE_TO_ICON[code] || resolveIconKey(condition, isDaytime, precipChance, iconCode);
         const svgInner = WEATHER_ICON_PATHS[fallbackKey] || WEATHER_ICON_PATHS.cloudy;
-        return `<img src="https://s.w-x.co/wx-next-dev/${padded}.png" alt="" width="28" height="28" class="wx-icon w-7 h-7 object-contain shrink-0 block" loading="lazy" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 24 24&quot; class=&quot;wx-icon w-7 h-7 shrink-0 block&quot; aria-hidden=&quot;true&quot;>${svgInner.replace(/"/g, '&quot;')}</svg>'" />`;
+        return `<img src="https://s.w-x.co/wx-next-dev/${padded}.png" alt="" width="28" height="28" class="w-7 h-7 object-contain shrink-0 block" loading="lazy" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 24 24&quot; class=&quot;w-7 h-7 shrink-0 block&quot; aria-hidden=&quot;true&quot;>${svgInner.replace(/"/g, '&quot;')}</svg>'" />`;
       }
 
       function sunEventSvg(kind) {
