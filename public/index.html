@@ -62,112 +62,113 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
     }
 
-    /* Sky condition palettes — distinct atmospheric backdrops for all 17 day/night weather scenarios */    body[data-sky="clear-day"] #sky-backdrop {
+    /* Sky condition palettes — airy pastel daytime backdrops + realistic dark night/storm scenes (17 scenarios) */
+    body[data-sky="clear-day"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 76% 52% at 86% 4%, rgba(56, 165, 255, 0.34) 0%, transparent 62%),
-        radial-gradient(ellipse 72% 46% at 14% 12%, rgba(125, 200, 255, 0.24) 0%, transparent 62%),
-        radial-gradient(ellipse 68% 42% at 88% 96%, rgba(254, 215, 145, 0.28) 0%, transparent 65%),
-        linear-gradient(180deg, #dceeff 0%, #f1f8ff 52%, #eaf5ff 100%);
+        radial-gradient(ellipse 74% 50% at 86% 4%, rgba(88, 180, 255, 0.27) 0%, transparent 62%),
+        radial-gradient(ellipse 72% 46% at 14% 12%, rgba(145, 208, 255, 0.19) 0%, transparent 62%),
+        radial-gradient(ellipse 68% 42% at 88% 96%, rgba(254, 224, 170, 0.22) 0%, transparent 65%),
+        linear-gradient(180deg, #e6f2fe 0%, #f7fbff 54%, #f0f8fe 100%);
     }
     body[data-sky="clear-dawn"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 80% 52% at 84% 6%, rgba(248, 148, 186, 0.36) 0%, transparent 62%),
-        radial-gradient(ellipse 74% 48% at 14% 10%, rgba(140, 192, 252, 0.28) 0%, transparent 62%),
-        radial-gradient(ellipse 92% 46% at 50% 100%, rgba(253, 188, 164, 0.32) 0%, transparent 70%),
-        linear-gradient(180deg, #f9e3ed 0%, #fbf1f6 50%, #faeae5 100%);
+        radial-gradient(ellipse 78% 50% at 84% 6%, rgba(249, 166, 198, 0.29) 0%, transparent 62%),
+        radial-gradient(ellipse 72% 46% at 14% 10%, rgba(154, 200, 252, 0.22) 0%, transparent 62%),
+        radial-gradient(ellipse 90% 45% at 50% 100%, rgba(252, 199, 180, 0.24) 0%, transparent 70%),
+        linear-gradient(180deg, #faecf2 0%, #fcf7fa 52%, #fbf1ee 100%);
     }
     body[data-sky="clear-sunset"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 82% 52% at 84% 8%, rgba(251, 146, 108, 0.40) 0%, transparent 62%),
-        radial-gradient(ellipse 72% 46% at 16% 8%, rgba(192, 146, 224, 0.28) 0%, transparent 60%),
-        radial-gradient(ellipse 92% 48% at 60% 100%, rgba(250, 178, 134, 0.32) 0%, transparent 70%),
-        linear-gradient(180deg, #fae4dc 0%, #faf0f5 50%, #f9e8df 100%);
+        radial-gradient(ellipse 78% 50% at 84% 8%, rgba(252, 166, 136, 0.32) 0%, transparent 62%),
+        radial-gradient(ellipse 70% 45% at 16% 8%, rgba(204, 164, 226, 0.21) 0%, transparent 60%),
+        radial-gradient(ellipse 90% 46% at 60% 100%, rgba(249, 188, 154, 0.24) 0%, transparent 70%),
+        linear-gradient(180deg, #faece6 0%, #fcf6fa 52%, #faf0e9 100%);
     }
     body[data-sky="clear-night"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 70% 46% at 84% 8%, rgba(99, 134, 202, 0.34) 0%, transparent 62%),
-        radial-gradient(ellipse 85% 44% at 24% 100%, rgba(71, 102, 158, 0.30) 0%, transparent 68%),
-        linear-gradient(180deg, #0f172a 0%, #17233a 54%, #1e2e4a 100%);
+        radial-gradient(ellipse 70% 46% at 84% 8%, rgba(99, 134, 202, 0.30) 0%, transparent 62%),
+        radial-gradient(ellipse 85% 44% at 24% 100%, rgba(71, 102, 158, 0.28) 0%, transparent 68%),
+        linear-gradient(180deg, #141d2e 0%, #1c2940 54%, #233450 100%);
     }
     body[data-sky="cloudy-night"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 84% 48% at 30% 6%, rgba(100, 116, 139, 0.34) 0%, transparent 64%),
-        radial-gradient(ellipse 88% 48% at 76% 100%, rgba(71, 85, 105, 0.32) 0%, transparent 68%),
-        linear-gradient(180deg, #1b2230 0%, #242d3d 54%, #2a3445 100%);
+        radial-gradient(ellipse 84% 48% at 30% 6%, rgba(100, 116, 139, 0.30) 0%, transparent 64%),
+        radial-gradient(ellipse 88% 48% at 76% 100%, rgba(71, 85, 105, 0.28) 0%, transparent 68%),
+        linear-gradient(180deg, #1c2433 0%, #263042 54%, #2c374b 100%);
     }
     body[data-sky="rain-night"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 86% 48% at 50% 0%, rgba(56, 97, 140, 0.42) 0%, transparent 64%),
-        radial-gradient(ellipse 90% 48% at 22% 100%, rgba(44, 78, 116, 0.34) 0%, transparent 68%),
-        linear-gradient(180deg, #121d2d 0%, #1a293e 54%, #162437 100%);
+        radial-gradient(ellipse 86% 48% at 50% 0%, rgba(56, 97, 140, 0.36) 0%, transparent 64%),
+        radial-gradient(ellipse 90% 48% at 22% 100%, rgba(44, 78, 116, 0.30) 0%, transparent 68%),
+        linear-gradient(180deg, #152132 0%, #1d2d44 54%, #19283d 100%);
     }
     body[data-sky="snow-night"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 82% 48% at 50% 0%, rgba(125, 168, 214, 0.34) 0%, transparent 64%),
-        radial-gradient(ellipse 88% 48% at 65% 100%, rgba(96, 138, 186, 0.28) 0%, transparent 68%),
-        linear-gradient(180deg, #18253a 0%, #22344f 54%, #293e5d 100%);
+        radial-gradient(ellipse 82% 48% at 50% 0%, rgba(125, 168, 214, 0.30) 0%, transparent 64%),
+        radial-gradient(ellipse 88% 48% at 65% 100%, rgba(96, 138, 186, 0.24) 0%, transparent 68%),
+        linear-gradient(180deg, #1a273d 0%, #243754 54%, #2b4162 100%);
     }
     body[data-sky="partly-cloudy"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 74% 48% at 84% 6%, rgba(96, 178, 250, 0.30) 0%, transparent 60%),
-        radial-gradient(ellipse 82% 46% at 12% 34%, rgba(178, 194, 214, 0.30) 0%, transparent 64%),
-        radial-gradient(ellipse 92% 48% at 72% 100%, rgba(154, 182, 212, 0.24) 0%, transparent 68%),
-        linear-gradient(180deg, #e2eef9 0%, #f3f7fc 54%, #e9f1f8 100%);
+        radial-gradient(ellipse 72% 46% at 84% 6%, rgba(118, 188, 250, 0.24) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 45% at 12% 34%, rgba(190, 204, 220, 0.24) 0%, transparent 64%),
+        radial-gradient(ellipse 92% 48% at 72% 100%, rgba(166, 190, 218, 0.20) 0%, transparent 68%),
+        linear-gradient(180deg, #eaf2fa 0%, #f7fafd 54%, #eff5fa 100%);
     }
     body[data-sky="cloudy"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 85% 48% at 24% 4%, rgba(136, 154, 176, 0.32) 0%, transparent 64%),
-        radial-gradient(ellipse 78% 44% at 86% 24%, rgba(156, 170, 188, 0.28) 0%, transparent 62%),
-        radial-gradient(ellipse 95% 48% at 35% 100%, rgba(128, 148, 172, 0.26) 0%, transparent 70%),
-        linear-gradient(180deg, #e1e7ef 0%, #eef2f6 54%, #e4eaf1 100%);
+        radial-gradient(ellipse 85% 46% at 24% 4%, rgba(150, 168, 188, 0.25) 0%, transparent 64%),
+        radial-gradient(ellipse 76% 42% at 86% 24%, rgba(172, 184, 200, 0.22) 0%, transparent 62%),
+        radial-gradient(ellipse 95% 48% at 35% 100%, rgba(142, 160, 182, 0.21) 0%, transparent 70%),
+        linear-gradient(180deg, #eaeff4 0%, #f6f8fa 54%, #edf1f5 100%);
     }
     body[data-sky="fog"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 95% 44% at 50% 24%, rgba(176, 188, 202, 0.34) 0%, transparent 66%),
-        radial-gradient(ellipse 95% 50% at 50% 100%, rgba(162, 176, 190, 0.30) 0%, transparent 70%),
-        linear-gradient(180deg, #e5e9ee 0%, #f1f4f6 54%, #e7ebef 100%);
+        radial-gradient(ellipse 95% 44% at 50% 24%, rgba(188, 198, 212, 0.27) 0%, transparent 66%),
+        radial-gradient(ellipse 95% 48% at 50% 100%, rgba(174, 186, 200, 0.24) 0%, transparent 70%),
+        linear-gradient(180deg, #edf0f3 0%, #f7f9fa 54%, #eef1f4 100%);
     }
     body[data-sky="smoke"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 88% 48% at 50% 8%, rgba(196, 158, 114, 0.34) 0%, transparent 64%),
-        radial-gradient(ellipse 92% 48% at 24% 100%, rgba(176, 146, 116, 0.26) 0%, transparent 68%),
-        linear-gradient(180deg, #efe7dc 0%, #f7f3ec 54%, #efe8df 100%);
+        radial-gradient(ellipse 88% 46% at 50% 8%, rgba(202, 168, 128, 0.26) 0%, transparent 64%),
+        radial-gradient(ellipse 92% 48% at 24% 100%, rgba(184, 156, 128, 0.20) 0%, transparent 68%),
+        linear-gradient(180deg, #f4efe8 0%, #faf8f4 54%, #f5f0e9 100%);
     }
     body[data-sky="windy"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 84% 46% at 82% 8%, rgba(96, 184, 214, 0.30) 0%, transparent 62%),
-        radial-gradient(ellipse 88% 48% at 16% 96%, rgba(128, 174, 204, 0.26) 0%, transparent 68%),
-        linear-gradient(180deg, #e0eff6 0%, #f2f8fb 54%, #e6f2f7 100%);
+        radial-gradient(ellipse 84% 46% at 82% 8%, rgba(114, 192, 220, 0.23) 0%, transparent 62%),
+        radial-gradient(ellipse 88% 48% at 16% 96%, rgba(142, 184, 210, 0.20) 0%, transparent 68%),
+        linear-gradient(180deg, #eaf4f9 0%, #f7fbfd 54%, #eef6fa 100%);
     }
     body[data-sky="light-rain"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(84, 132, 178, 0.30) 0%, transparent 64%),
-        radial-gradient(ellipse 90% 48% at 20% 100%, rgba(96, 140, 182, 0.26) 0%, transparent 68%),
-        linear-gradient(180deg, #dce8f2 0%, #eef4f9 54%, #e2edf5 100%);
+        radial-gradient(ellipse 85% 46% at 50% 0%, rgba(92, 138, 182, 0.24) 0%, transparent 64%),
+        radial-gradient(ellipse 90% 48% at 20% 100%, rgba(104, 146, 186, 0.21) 0%, transparent 68%),
+        linear-gradient(180deg, #e5eff6 0%, #f4f8fb 54%, #eaf2f7 100%);
     }
     body[data-sky="rain"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 88% 48% at 48% 0%, rgba(62, 110, 158, 0.34) 0%, transparent 64%),
-        radial-gradient(ellipse 92% 50% at 22% 100%, rgba(74, 120, 166, 0.30) 0%, transparent 70%),
-        linear-gradient(180deg, #d3e2ef 0%, #e9f1f7 54%, #dae7f2 100%);
+        radial-gradient(ellipse 88% 48% at 48% 0%, rgba(68, 114, 160, 0.28) 0%, transparent 64%),
+        radial-gradient(ellipse 92% 50% at 22% 100%, rgba(78, 124, 168, 0.24) 0%, transparent 70%),
+        linear-gradient(180deg, #dde9f3 0%, #f0f5fa 54%, #e3edf5 100%);
     }
     body[data-sky="heavy-rain"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(44, 80, 122, 0.40) 0%, transparent 66%),
-        radial-gradient(ellipse 95% 52% at 30% 100%, rgba(54, 90, 130, 0.34) 0%, transparent 70%),
-        linear-gradient(180deg, #c8d8e8 0%, #e2ebf4 54%, #d1dfec 100%);
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(48, 84, 125, 0.33) 0%, transparent 66%),
+        radial-gradient(ellipse 95% 52% at 30% 100%, rgba(58, 94, 133, 0.28) 0%, transparent 70%),
+        linear-gradient(180deg, #d4e1ee 0%, #eaf0f6 54%, #dce6f0 100%);
     }
     body[data-sky="storm"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(68, 86, 128, 0.48) 0%, transparent 64%),
-        radial-gradient(ellipse 90% 46% at 75% 100%, rgba(84, 102, 144, 0.36) 0%, transparent 68%),
-        linear-gradient(180deg, #1a2334 0%, #263349 52%, #202d42 100%);
+        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(68, 86, 128, 0.46) 0%, transparent 64%),
+        radial-gradient(ellipse 90% 46% at 75% 100%, rgba(84, 102, 144, 0.34) 0%, transparent 68%),
+        linear-gradient(180deg, #1d2738 0%, #29364c 52%, #233045 100%);
     }
     body[data-sky="snow"] #sky-backdrop {
       background:
-        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(148, 200, 240, 0.34) 0%, transparent 64%),
-        radial-gradient(ellipse 92% 48% at 40% 100%, rgba(170, 212, 246, 0.30) 0%, transparent 70%),
-        linear-gradient(180deg, #e4f1fb 0%, #f5fafe 54%, #e9f4fc 100%);
+        radial-gradient(ellipse 85% 48% at 50% 0%, rgba(164, 208, 244, 0.28) 0%, transparent 64%),
+        radial-gradient(ellipse 92% 48% at 40% 100%, rgba(182, 218, 248, 0.24) 0%, transparent 70%),
+        linear-gradient(180deg, #ebf4fc 0%, #f8fcff 54%, #eff7fd 100%);
     }
 
     /* Condition textures — stars, cloud mist, wind streaks, rain sheen & falling snow */
@@ -2280,7 +2281,8 @@
 
       function sunEventSvg(kind) {
         const isRise = kind === 'sunrise';
-        const color = isRise ? '#c2410c' : '#9f1239';
+        const isDark = document.body.getAttribute('data-sky-tone') === 'dark';
+        const color = isDark ? (isRise ? '#fdba74' : '#fda4af') : (isRise ? '#c2410c' : '#9f1239');
         const arrowPath = isRise ? 'M12 10.5V3.5m0 0-2.4 2.4M12 3.5l2.4 2.4' : 'M12 3.5v7m0 0-2.4-2.4M12 10.5l2.4-2.4';
         const raysPath = 'M3.2 15.6h2.1M5.4 11.1l1.5 1.5M18.7 15.6h2.1M18.6 11.1l-1.5 1.5';
         return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${arrowPath}"/><path d="${raysPath}"/><path d="M3 18.5h18"/><path d="M8 18.5a4 4 0 0 1 8 0"/></svg>`;
@@ -3113,7 +3115,8 @@
 
             if (item.kind === 'sunrise' || item.kind === 'sunset') {
               const title = item.kind === 'sunrise' ? 'Sunrise' : 'Sunset';
-              const textColor = item.kind === 'sunrise' ? '#c2410c' : '#9f1239';
+              const isDarkSky = document.body.getAttribute('data-sky-tone') === 'dark';
+              const textColor = isDarkSky ? (item.kind === 'sunrise' ? '#fdba74' : '#fda4af') : (item.kind === 'sunrise' ? '#c2410c' : '#9f1239');
               return (
                 dayDividerHtml +
                 `<div class="grid grid-cols-[64px_1fr] sm:grid-cols-[80px_1fr] items-center gap-2 py-2.5 text-[14px]">
