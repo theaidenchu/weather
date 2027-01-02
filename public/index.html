@@ -1868,6 +1868,7 @@
 
       function resolveSkyTheme() {
         const cond = String(state.data.currentCondition || '').toLowerCase();
+        const isDay = state.data.isDaytime !== false;
         const hr = state.data.localHour ?? 12;
 
         if (cond.includes('thunder') || cond.includes('storm') || cond.includes('lightning')) return 'storm';
@@ -1876,6 +1877,7 @@
         if (cond.includes('rain') || cond.includes('shower')) return 'rain';
         if (cond.includes('snow') || cond.includes('sleet') || cond.includes('flurr')) return 'snow';
         if (cond.includes('fog') || cond.includes('mist') || cond.includes('haze')) return 'fog';
+        if (!isDay || hr < 5 || hr >= 20) return 'cloudy';
         if (cond.includes('overcast') || cond.includes('mostly cloudy') || cond === 'cloudy') return 'cloudy';
         if (cond.includes('partly') || cond.includes('cloud')) return 'partly-cloudy';
         if (hr >= 5 && hr <= 7) return 'clear-dawn';
