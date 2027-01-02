@@ -2766,6 +2766,92 @@
         return `linear-gradient(90deg, ${stops.join(', ')})`;
       }
 
+      function buildDailyReporterSummary(item, idx) {
+        const cond = String(item.condition || 'Fair').trim();
+        const condLower = cond.toLowerCase();
+        const hi = Math.round(item.highF);
+        const lo = Math.round(item.lowF);
+        const feelsHi = Math.round(item.feelsHighF ?? item.highF);
+        const feelsLo = Math.round(item.feelsLowF ?? item.lowF);
+        const wind = Math.round(item.windMph || 0);
+        const gust = Number.isFinite(item.windGustMph) ? Math.round(item.windGustMph) : null;
+        const dir = String(item.windDir || '').trim();
+        const precip = Math.round(item.precipChance || 0);
+        const hum = Math.round(item.humidity || 0);
+        const uv = Math.round(item.uvIndex ?? 0);
+        const hasCloud = Number.isFinite(item.cloudCover);
+        const cc = hasCloud ? Math.max(0, Math.min(100, Math.round(item.cloudCover))) : null;
+
+        const seed = idx * 7 + hi + lo + precip;
+        const pick = (arr, offset) => arr[Math.abs(seed + (offset || 0)) % arr.length];
+
+        // Left block: Daytime forecast prose
+        const dayParts = [];
+        if (/(rain|shower|storm|thunder|snow|sleet|flurr|drizzle|wintry)/.test(condLower)) {
+          dayParts.push(pick([`${cond} expected.`, `${cond} through the day.`, `Expect ${condLower} conditions.`], 1));
+        } else if (/(sun|clear|fair)/.test(condLower)) {
+          dayParts.push(pick([`${cond} skies.`, `${cond} conditions expected.`, `${cond} for much of the day.`], 1));
+        } else {
+          dayParts.push(pick([`${cond} skies.`, `${cond} conditions through the day.`, `Mainly ${condLower} skies.`], 1));
+        }
+
+        dayParts.push(pick([`High ${hi}F.`, `High near ${hi}F.`, `High around ${hi}F.`], 2));
+        if (Math.abs(feelsHi - hi) >= 3) {
+          dayParts.push(`Feels like ${feelsHi}F.`);
+        }
+
+        if (wind <= 4) {
+          dayParts.push('Winds light and variable.');
+        } else {
+          const windBase = dir
+            ? pick([`Winds ${dir} at ${wind} mph`, `${dir} winds around ${wind} mph`, `Winds out of the ${dir} near ${wind} mph`], 3)
+            : `Winds around ${wind} mph`;
+          dayParts.push(gust && gust > wind + 2 ? `${windBase}, with gusts up to ${gust} mph.` : `${windBase}.`);
+        }
+
+        const precipNoun = /(snow|flurr|blizzard)/.test(condLower)
+          ? 'snow'
+          : (/(sleet|ice|freezing|wintry)/.test(condLower) ? 'wintry precipitation' : 'rain');
+        if (precip >= 5) {
+          dayParts.push(pick([`Chance of ${precipNoun} ${precip}%.`, `${precip}% chance of ${precipNoun}.`], 4));
+        } else {
+          dayParts.push(pick(['Dry conditions expected.', 'Little to no chance of precipitation.'], 4));
+        }
+
+        // Right block: Overnight low & atmospheric details prose
+        const detailParts = [];
+        detailParts.push(pick([`Low ${lo}F.`, `Low near ${lo}F.`, `Overnight low around ${lo}F.`], 5));
+        if (Math.abs(feelsLo - lo) >= 3) {
+          detailParts.push(`Feeling closer to ${feelsLo}F.`);
+        }
+
+        if (hum >= 80) {
+          detailParts.push(pick([`Damp air with humidity near ${hum}%.`, `Humidity around ${hum}%.`], 6));
+        } else if (hum <= 34) {
+          detailParts.push(pick([`Dry air with humidity around ${hum}%.`, `Low humidity near ${hum}%.`], 6));
+        } else {
+          detailParts.push(pick([`Humidity around ${hum}%.`, `Relative humidity near ${hum}%.`], 6));
+        }
+
+        if (cc !== null) {
+          if (cc >= 80) detailParts.push(`Cloud cover near ${cc}%.`);
+          else if (cc >= 50) detailParts.push(`Cloud cover around ${cc}%.`);
+          else if (cc >= 20) detailParts.push(`Light cloud cover near ${cc}%.`);
+          else detailParts.push(`Mostly clear skies with ${cc}% cloud cover.`);
+        }
+
+        const uvWord = uv <= 2 ? 'low' : (uv <= 5 ? 'moderate' : (uv <= 7 ? 'high' : (uv <= 10 ? 'very high' : 'extreme')));
+        detailParts.push(pick([`UV index ${uvWord} at ${uv}.`, `Peak UV index ${uv} (${uvWord}).`], 7));
+
+        const dayText = dayParts.join(' ');
+        const detailsText = detailParts.join(' ');
+        return {
+          dayText,
+          detailsText,
+          copyText: `${item.label}: ${dayText} ${detailsText}`
+        };
+      }
+
       function renderForecastRows(isHourly) {
         const list = document.getElementById('forecast-list');
         const items = isHourly ? state.data.hourly : state.data.daily;
@@ -2862,12 +2948,18 @@
                   ${sideStripHtml}
                   ${
                     expanded
-                      ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 px-2 pb-4 pt-1 text-xs">
-                          <div><span class="ink-muted block">Feels Like</span><span class="ink-primary font-semibold text-sm">${Math.round(item.feelsHighF)}° / ${Math.round(item.feelsLowF)}°</span></div>
-                          <div><span class="ink-muted block">Humidity</span><span class="ink-primary font-semibold text-sm">${Math.round(item.humidity)}%</span></div>
-                          <div><span class="ink-muted block">Wind Gust</span><span class="ink-primary font-semibold text-sm">${gustLabel}</span></div>
-                          <div><span class="ink-muted block">UV Index</span><span class="ink-primary font-semibold text-sm">${Math.round(item.uvIndex ?? 0)}</span></div>
-                        </div>`
+                      ? (() => {
+                          const summary = buildDailyReporterSummary(item, idx);
+                          return `<div class="px-2 pb-4 pt-1.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 text-[13.5px] leading-relaxed ink-secondary select-text">
+                              <p class="m-0">${escapeHtml(summary.dayText)}</p>
+                              <p class="m-0">${escapeHtml(summary.detailsText)}</p>
+                            </div>
+                            <div class="mt-2.5 flex justify-end">
+                              <button type="button" data-copy-summary-idx="${idx}" class="text-[11.5px] font-medium ink-muted hover:ink-primary transition-colors">Copy summary</button>
+                            </div>
+                          </div>`;
+                        })()
                       : ''
                   }
                 </div>
@@ -3208,6 +3300,19 @@
         document.getElementById('forecast-list').addEventListener('click', (e) => {
           if (e.target.closest('[data-aqi-retry]')) {
             loadAqiForLocation(true);
+            return;
+          }
+          const copyBtn = e.target.closest('[data-copy-summary-idx]');
+          if (copyBtn) {
+            const cIdx = parseInt(copyBtn.getAttribute('data-copy-summary-idx'), 10);
+            const dayItem = state.data && Array.isArray(state.data.daily) ? state.data.daily[cIdx] : null;
+            if (dayItem && navigator.clipboard && navigator.clipboard.writeText) {
+              const text = buildDailyReporterSummary(dayItem, cIdx).copyText;
+              navigator.clipboard.writeText(text).then(() => {
+                copyBtn.textContent = 'Copied';
+                setTimeout(() => { if (copyBtn.isConnected) copyBtn.textContent = 'Copy summary'; }, 1500);
+              }).catch(() => {});
+            }
             return;
           }
           const btn = e.target.closest('[data-day-idx]');
