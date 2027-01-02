@@ -191,6 +191,44 @@ export default {
       }
     }
 
+    // -------------------------------------------------------------------------
+    // 4. Open-Meteo Air Quality Proxy (central US EPA AQI + pollutants, cached 5m)
+    // -------------------------------------------------------------------------
+    if (url.pathname === '/api/aqi') {
+      const coords = parseCoords(url);
+      if (!coords) {
+        return new Response(JSON.stringify({ error: 'Invalid lat/lon' }), { status: 400, headers: JSON_HEADERS });
+      }
+      const target =
+        `https://air-quality-api.open-meteo.com/v1/air-quality` +
+        `?latitude=${coords.lat}&longitude=${coords.lon}` +
+        `&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide` +
+        `&hourly=us_aqi&forecast_days=2&timezone=auto`;
+      try {
+        const res = await fetch(target, {
+          headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA },
+          cf: { cacheTtl: 300, cacheEverything: true }
+        });
+        if (res.ok) {
+          return new Response(await res.text(), {
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'public, max-age=300'
+            }
+          });
+        }
+        return new Response(
+          JSON.stringify({ error: 'Upstream AQI error', status: res.status }),
+          { status: 502, headers: JSON_HEADERS }
+        );
+      } catch (_) {
+        return new Response(
+          JSON.stringify({ error: 'Upstream AQI fetch failed' }),
+          { status: 502, headers: JSON_HEADERS }
+        );
+      }
+    }
+
     return env.ASSETS.fetch(request);
   }
 };
